@@ -145,6 +145,8 @@ let EX_TIMER = null;
 let EX_SECONDS = 0;
 
 // Estado del Constructor de Rutinas (multi-día + drag&drop)
+const DIAS_FIJOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
 let CONSTRUCTOR = {
   rutina_id: '',
   alumno_id: '',
@@ -153,8 +155,7 @@ let CONSTRUCTOR = {
   peso_kg: '',
   estatura_cm: '',
   dias_objetivo: '',
-  dias: ['Lunes - Empuje'],
-  dia_activo: 'Lunes - Empuje',
+  dia_activo: 'Lunes',
   ejercicios: [],
   notas_dia: {}
 };
@@ -381,6 +382,7 @@ function renderEjercicioActual() {
     </div>
   `;
 }
+
 
 function verVideoDetalle(detId) {
   const ej = ALUMNO_DATA.ejercicios.find(e => e.detalle_id === detId);
@@ -647,20 +649,19 @@ async function enviarWhatsAppRutina(rutId) {
 function abrirConstructorNuevo(preAlumnoId = '') {
   CONSTRUCTOR = {
     rutina_id: '',
-    alumno_id: preAlumnoId || (PROF_DATA.alumnos[0] ? PROF_DATA.alumnos[0].user_id : ''),
+    alumno_id: preAlumnoId || '',
     nombre_rutina: '',
     objetivo: '',
     peso_kg: '',
     estatura_cm: '',
     dias_objetivo: '',
-    dias: ['Lunes - Empuje'],
-    dia_activo: 'Lunes - Empuje',
+    dia_activo: 'Lunes',
     ejercicios: [],
     notas_dia: {}
   };
   setProfTab('constructor');
 }
-
+  
 async function editarRutinaExistente(rutId) {
   const d = await apiPost({ action: 'getRutinaDetalle', rutina_id: rutId });
   if (!d.ok) return alert(d.error);
@@ -675,8 +676,7 @@ async function editarRutinaExistente(rutId) {
     peso_kg: d.rutina.peso_kg || '',
     estatura_cm: d.rutina.estatura_cm || '',
     dias_objetivo: d.rutina.dias_objetivo || '',
-    dias: dias.length ? dias : ['Lunes - Empuje'],
-    dia_activo: dias.length ? dias[0] : 'Lunes - Empuje',
+    dia_activo: dias.length ? dias[0] : 'Lunes',
     ejercicios: d.ejercicios.map(e => ({
       dia: e.dia,
       ejercicio_id: e.ejercicio_id,
@@ -695,7 +695,8 @@ async function editarRutinaExistente(rutId) {
 }
 
 function renderConstructorRutinas(cont) {
-  const alumOpts = PROF_DATA.alumnos.map(a => `<option value="${a.user_id}" ${a.user_id===CONSTRUCTOR.alumno_id?'selected':''}>${a.nombre}</option>`).join('');
+  const alumOpts = `<option value="" ${!CONSTRUCTOR.alumno_id?'selected':''}>Sin asignar (Plantilla)</option>` +
+  PROF_DATA.alumnos.map(a => `<option value="${a.user_id}" ${a.user_id===CONSTRUCTOR.alumno_id?'selected':''}>${a.nombre}</option>`).join('');
   const grupos = [...new Set(PROF_DATA.ejercicios.map(e => e['GRUPO MUSCULAR']))];
 
   cont.innerHTML = `
@@ -713,12 +714,16 @@ function renderConstructorRutinas(cont) {
       <input id="r-dias-obj" type="number" value="${CONSTRUCTOR.dias_objetivo}" oninput="CONSTRUCTOR.dias_objetivo=this.value" placeholder="Días objetivo" class="border rounded-xl p-2" />
     </div>
 
-    <!-- PESTAÑAS DE DÍAS -->
+    <!-- PESTAÑAS DE LOS 7 DÍAS FIJOS -->
     <div class="flex flex-wrap items-center gap-2 mb-3">
-      ${CONSTRUCTOR.dias.map(d => `
-        <button onclick="CONSTRUCTOR.dia_activo='${d.replace(/'/g,"\\'")}'; renderConstructorRutinas(document.getElementById('prof-content'));"
-          class="px-3 py-1.5 rounded-xl text-sm font-semibold ${d===CONSTRUCTOR.dia_activo?'bg-brand shadow':'bg-slate-100'}">${d}</button>`).join('')}
-      <button onclick="agregarNuevoDia()" class="px-3 py-1.5 rounded-xl text-sm font-semibold border border-dashed border-slate-400 hover:bg-slate-50">+ Agregar día</button>
+      ${DIAS_FIJOS.map(d => {
+        const cant = CONSTRUCTOR.ejercicios.filter(e => e.dia === d).length;
+        const activo = d === CONSTRUCTOR.dia_activo;
+        return `<button onclick="CONSTRUCTOR.dia_activo='${d}'; renderConstructorRutinas(document.getElementById('prof-content'));"
+          class="px-3 py-1.5 rounded-xl text-sm font-semibold ${activo ? 'bg-brand shadow' : 'bg-slate-100 hover:bg-slate-200'}">
+          ${d}${cant ? ` <span class="text-xs opacity-75">(${cant})</span>` : ''}
+        </button>`;
+      }).join('')}
     </div>
 
     <div class="grid md:grid-cols-2 gap-4 mb-4">
@@ -766,15 +771,6 @@ function filtrarListaCheckboxes(grupo) {
   document.getElementById('lista-checkboxes').innerHTML = renderCheckboxesHtml(grupo);
 }
 
-function agregarNuevoDia() {
-  const nombre = prompt('Nombre del nuevo día (ej: Miércoles - Tracción):');
-  if (!nombre || !nombre.trim()) return;
-  const clean = nombre.trim();
-  if (!CONSTRUCTOR.dias.includes(clean)) CONSTRUCTOR.dias.push(clean);
-  CONSTRUCTOR.dia_activo = clean;
-  renderConstructorRutinas(document.getElementById('prof-content'));
-}
-
 function agregarCheckboxesAlDia() {
   const checks = [...document.querySelectorAll('.chk-ej-constructor:checked')];
   if (!checks.length) return alert('Marcá al menos un ejercicio.');
@@ -786,10 +782,10 @@ function agregarCheckboxesAlDia() {
       ejercicio_id: ej.ejercicio_id,
       nombre: ej.EJERCICIO,
       grupo: ej['GRUPO MUSCULAR'],
-      series: 4,
-      reps_o_tiempo_obj: '10-12',
-      descanso_series_seg: 90,
-      descanso_ejercicio_seg: 120,
+      series: '',
+      reps_o_tiempo_obj: '',
+      descanso_series_seg: '',
+      descanso_ejercicio_seg: '',
       superserie_grupo: '',
       nota_ejercicio: ''
     });
@@ -806,7 +802,7 @@ function renderEjerciciosDelDiaActual() {
     .filter(e => e.dia === CONSTRUCTOR.dia_activo);
 
   if (!items.length) {
-    el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Todavía no agregaste ejercicios a este día.</p>`;
+    el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Todavía no agregaste ejercicios para el ${CONSTRUCTOR.dia_activo}.</p>`;
     return;
   }
 
@@ -820,7 +816,7 @@ function renderEjerciciosDelDiaActual() {
       <div class="shrink-0">${ICONS.grip}</div>
       <div class="flex-1 min-w-0 text-xs">
         <div class="font-bold truncate">${localIdx + 1}. ${x.nombre} ${x.superserie_grupo ? `<span class="text-brand">[${x.superserie_grupo}]</span>` : ''}</div>
-        <div class="text-slate-500">${x.series}×${x.reps_o_tiempo_obj} • Desc: ${x.descanso_series_seg}s ${x.nota_ejercicio ? '• Con nota' : ''}</div>
+        <div class="text-slate-500">${x.series || '-'}×${x.reps_o_tiempo_obj || '-'} • Desc: ${x.descanso_series_seg ? x.descanso_series_seg + 's' : '-'} ${x.nota_ejercicio ? '• Con nota' : ''}</div>
       </div>
       <button onclick="modalEditarEjItem(${x.globalIdx})" title="Editar" class="p-1.5 rounded-lg hover:bg-white text-slate-600">${ICONS.edit}</button>
       <button onclick="CONSTRUCTOR.ejercicios.splice(${x.globalIdx},1); renderEjerciciosDelDiaActual();" title="Borrar" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600">${ICONS.trash}</button>
@@ -852,13 +848,13 @@ function modalEditarEjItem(idx) {
   const x = CONSTRUCTOR.ejercicios[idx];
   openModal('Editar: ' + x.nombre, `
     <div class="grid grid-cols-2 gap-2">
-      <label class="text-xs">Series <input id="ed-s" type="number" value="${x.series}" class="w-full border rounded-lg p-2 mt-1" /></label>
-      <label class="text-xs">Reps o Tiempo <input id="ed-r" value="${x.reps_o_tiempo_obj}" class="w-full border rounded-lg p-2 mt-1" /></label>
-      <label class="text-xs">Desc. series (s) <input id="ed-ds" type="number" value="${x.descanso_series_seg}" class="w-full border rounded-lg p-2 mt-1" /></label>
-      <label class="text-xs">Desc. ej. (s) <input id="ed-de" type="number" value="${x.descanso_ejercicio_seg}" class="w-full border rounded-lg p-2 mt-1" /></label>
+      <label class="text-xs">Series <input id="ed-s" type="number" value="${x.series}" placeholder="Ejemplo: 4" class="w-full border rounded-lg p-2 mt-1 placeholder:text-slate-400" /></label>
+      <label class="text-xs">Reps o Tiempo <input id="ed-r" value="${x.reps_o_tiempo_obj}" placeholder="Ejemplo: 10-12" class="w-full border rounded-lg p-2 mt-1 placeholder:text-slate-400" /></label>
+      <label class="text-xs">Desc. series (s) <input id="ed-ds" type="number" value="${x.descanso_series_seg}" placeholder="Ejemplo: 90" class="w-full border rounded-lg p-2 mt-1 placeholder:text-slate-400" /></label>
+      <label class="text-xs">Desc. ej. (s) <input id="ed-de" type="number" value="${x.descanso_ejercicio_seg}" placeholder="Ejemplo: 120" class="w-full border rounded-lg p-2 mt-1 placeholder:text-slate-400" /></label>
     </div>
-    <label class="text-xs block">Superserie (ej: S1, o dejar vacío) <input id="ed-ss" value="${x.superserie_grupo||''}" class="w-full border rounded-lg p-2 mt-1" /></label>
-    <label class="text-xs block">Nota del ejercicio <textarea id="ed-n" class="w-full border rounded-lg p-2 mt-1">${x.nota_ejercicio||''}</textarea></label>
+    <label class="text-xs block">Superserie (dejar vacío si no aplica) <input id="ed-ss" value="${x.superserie_grupo||''}" placeholder="Ejemplo: S1" class="w-full border rounded-lg p-2 mt-1 placeholder:text-slate-400" /></label>
+    <label class="text-xs block">Nota del ejercicio <textarea id="ed-n" placeholder="Ejemplo: Controlar la bajada en 3 segundos" class="w-full border rounded-lg p-2 mt-1 placeholder:text-slate-400">${x.nota_ejercicio||''}</textarea></label>
     <button onclick="guardarEdicionItem(${idx})" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar</button>
   `);
 }
@@ -953,7 +949,10 @@ async function guardarNuevoEjercicio() {
 async function cargarSuperAdmin(cont) {
   const d = await apiPost({ action: 'getAllData' });
   cont.innerHTML = `
-    <h3 class="font-bold text-lg mb-3">Superpanel Admin — Usuarios</h3>
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+      <h3 class="font-bold text-lg">Superpanel Admin — Usuarios</h3>
+      <button onclick="modalNuevoProfesor()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Cargar profesor</button>
+    </div>
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
         <thead><tr class="border-b"><th class="py-2">ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acción</th></tr></thead>
@@ -976,6 +975,34 @@ async function cargarSuperAdmin(cont) {
       </table>
     </div>`;
 }
+
+function modalNuevoProfesor() {
+  openModal('Cargar Profesor', `
+    <input id="np-nombre" placeholder="Nombre completo" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
+    <input id="np-user" placeholder="Usuario" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
+    <input id="np-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
+    <input id="np-tel" placeholder="Teléfono (ej: 549341...)" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
+    <button onclick="guardarNuevoProfesor()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar profesor</button>
+  `);
+}
+
+async function guardarNuevoProfesor() {
+  const res = await apiPost({
+    action: 'registerUser',
+    nombre: document.getElementById('np-nombre').value.trim(),
+    usuario: document.getElementById('np-user').value.trim(),
+    password: document.getElementById('np-pass').value,
+    telefono: document.getElementById('np-tel').value.trim(),
+    rol: 'PROFESOR',
+    profesor_id: ''
+  });
+  if (res.ok) {
+    alert('Profesor creado con ID: ' + res.user_id);
+    closeModal();
+    cargarSuperAdmin(document.getElementById('prof-content'));
+  } else alert(res.error);
+}
+  
 </script>
 </body>
 </html>
