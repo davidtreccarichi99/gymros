@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GymRos</title>
+  <!-- Favicon SVG de músculo/bíceps -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M18 44c0-10 4-16 10-18l3-7c1-2 4-2 5 0l1 5c3 0 6 2 8 5 4 5 2 15-7 17H22c-2 0-4-1-4-2z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 36c3-3 8-3 11 0' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
@@ -13,28 +15,42 @@
     .border-brand { border-color: var(--primary); }
     @keyframes flashAlarm { 0%, 100% { background-color: #ef4444; } 50% { background-color: #fee2e2; } }
     .alarm-active { animation: flashAlarm 0.5s infinite; }
+    .drag-over { border: 2px dashed var(--primary) !important; background-color: #f0f9ff !important; }
+    .dragging { opacity: 0.45; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
 
 <script>
-  // ?? REEMPLAZÁ ESTA URL POR LA URL /exec DE TU WEB APP DE APPS SCRIPT
-  const API_URL = "https://script.google.com/macros/s/AKfycbz7JMd7vJW8heJpzcc6JdZZxgtkpwuhqSRzsTSgY1jesOdXO2quvm4nx1XUcVdYNkph/exec";
+  // REEMPLAZAR POR TU URL /exec DE APPS SCRIPT
+  const API_URL = "TU_URL_EXEC_DE_APPS_SCRIPT";
   const ONESIGNAL_APP_ID = "26bae64d-45a5-4c20-9116-4ab7e8a671da";
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
-    try {
-      await OneSignal.init({ appId: ONESIGNAL_APP_ID });
-    } catch (e) { console.log("OneSignal init:", e); }
+    try { await OneSignal.init({ appId: ONESIGNAL_APP_ID }); } catch (e) {}
   });
 </script>
 
-<!-- PANTALLA 1: LOGIN / REGISTRO POR ENLACE -->
+<!-- ICONOS SVG REUTILIZABLES -->
+<script>
+const ICONS = {
+  muscle: `<svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 46c0-11 5-18 12-20l3-8c1-2.5 5-2.5 6 0l1.5 5.5c3.5.5 7 2.5 9.5 6 4 6 1.5 16.5-8.5 18.5H20c-2.5 0-4-1-4-2z"/><path d="M25 36c3.5-3.5 9-3.5 12.5 0"/></svg>`,
+  bell: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  link: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  whatsapp: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+  grip: `<svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>`,
+  trash: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+  edit: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  copy: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`
+};
+</script>
+
+<!-- PANTALLA 1: LOGIN / REGISTRO -->
 <div id="view-login" class="min-h-screen flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-6 space-y-5">
     <div class="text-center">
-      <div id="login-badge" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand text-2xl font-bold mb-2">G</div>
+      <div id="login-badge" class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand mb-3 shadow"></div>
       <h1 class="text-2xl font-bold">GymRos</h1>
       <p id="login-subtitle" class="text-sm text-slate-500">Ingresá con tu usuario y contraseña</p>
     </div>
@@ -52,7 +68,7 @@
       <input id="reg-nombre" type="text" placeholder="Tu nombre completo" class="w-full border rounded-xl px-4 py-3" />
       <input id="reg-user" type="text" placeholder="Elegí un nombre de usuario" class="w-full border rounded-xl px-4 py-3" />
       <input id="reg-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl px-4 py-3" />
-      <input id="reg-tel" type="tel" placeholder="Teléfono (opcional)" class="w-full border rounded-xl px-4 py-3" />
+      <input id="reg-tel" type="tel" placeholder="Teléfono (ej: 549341...)" class="w-full border rounded-xl px-4 py-3" />
       <button onclick="doRegisterRef()" class="w-full bg-brand font-semibold py-3 rounded-xl shadow">Crear mi cuenta</button>
     </div>
     <p id="login-error" class="text-sm text-red-600 text-center hidden"></p>
@@ -62,15 +78,16 @@
 <!-- APP PRINCIPAL -->
 <div id="view-app" class="hidden min-h-screen flex flex-col">
   <header class="bg-brand shadow px-4 py-3 flex items-center justify-between">
-    <div>
-      <h2 id="header-saludo" class="font-bold text-lg">¡Hola!</h2>
-      <p id="header-rol" class="text-xs opacity-85"></p>
+    <div class="flex items-center gap-3">
+      <div id="header-icon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"></div>
+      <div>
+        <h2 id="header-saludo" class="font-bold text-lg leading-tight">¡Hola!</h2>
+        <p id="header-rol" class="text-xs opacity-85"></p>
+      </div>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="activarNotificaciones()" class="text-xs bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30">
-        &#128276; ¿Recibir notificaciones?
-      </button>
-      <button onclick="logout()" class="text-xs bg-black/20 px-3 py-1.5 rounded-lg">Salir</button>
+      <button id="btn-notif" onclick="activarNotificaciones()" class="inline-flex items-center gap-1.5 text-xs bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30"></button>
+      <button onclick="logout()" class="text-xs bg-black/20 px-3 py-1.5 rounded-lg hover:bg-black/30">Salir</button>
     </div>
   </header>
 
@@ -85,9 +102,10 @@
   <main id="panel-profesor" class="hidden flex-1 max-w-6xl w-full mx-auto p-4 space-y-4">
     <div class="flex flex-wrap gap-2 items-center justify-between bg-white p-3 rounded-2xl shadow-sm">
       <div class="flex flex-wrap gap-2">
-        <button onclick="setProfTab('alumnos')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand">Alumnos</button>
-        <button onclick="setProfTab('rutinas')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Armar Rutina</button>
-        <button onclick="setProfTab('ejercicios')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Ejercicios</button>
+        <button id="tab-alumnos" onclick="setProfTab('alumnos')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand">Alumnos</button>
+        <button id="tab-rutinas-creadas" onclick="setProfTab('rutinas-creadas')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Rutinas Creadas</button>
+        <button id="tab-constructor" onclick="abrirConstructorNuevo()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Armar Rutina</button>
+        <button id="tab-ejercicios" onclick="setProfTab('ejercicios')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Ejercicios</button>
         <button id="btn-tab-admin" onclick="setProfTab('admin')" class="hidden px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-white">Superpanel Admin</button>
       </div>
       <div class="flex items-center gap-2 text-sm">
@@ -102,41 +120,51 @@
 
 <!-- MODAL GENÉRICO -->
 <div id="modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-  <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl">
+  <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl">
     <div class="flex justify-between items-center">
       <h3 id="modal-title" class="font-bold text-lg"></h3>
-      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
     </div>
     <div id="modal-body" class="space-y-3 text-sm"></div>
   </div>
 </div>
 
 <script>
+// Inyectar íconos SVG iniciales
+document.getElementById('login-badge').innerHTML = ICONS.muscle;
+document.getElementById('header-icon').innerHTML = ICONS.muscle;
+document.getElementById('btn-notif').innerHTML = `${ICONS.bell} <span>¿Recibir notificaciones?</span>`;
+
 let CURRENT_USER = null;
 let ALUMNO_DATA = null;
 let PROF_DATA = null;
 let DIA_SELECCIONADO = null;
 let EJ_INDEX = 0;
-let RUTINA_DRAFT = [];
 let REST_TIMER = null;
 let EX_TIMER = null;
 let EX_SECONDS = 0;
 
-const ANTAGONISTAS = {
-  PECHO: 'ESPALDA', ESPALDA: 'PECHO',
-  BICEPS: 'TRICEPS', TRICEPS: 'BICEPS',
-  CUADRICEPS: 'ISQUIOS', ISQUIOS: 'CUADRICEPS',
-  HOMBROS: 'ESPALDA', GLUTEOS: 'CORE', CORE: 'GLUTEOS'
+// Estado del Constructor de Rutinas (multi-día + drag&drop)
+let CONSTRUCTOR = {
+  rutina_id: '',
+  alumno_id: '',
+  nombre_rutina: '',
+  objetivo: '',
+  peso_kg: '',
+  estatura_cm: '',
+  dias_objetivo: '',
+  dias: ['Lunes - Empuje'],
+  dia_activo: 'Lunes - Empuje',
+  ejercicios: [],
+  notas_dia: {}
 };
 
+let DRAG_INDEX = null;
 const DIAS_SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
 // -------- HELPERS --------
 async function apiPost(payload) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    body: JSON.stringify(payload)
-  });
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
   return res.json();
 }
 
@@ -190,7 +218,7 @@ async function activarNotificaciones() {
   }
 }
 
-// -------- DETECCIÓN DE ENLACE DE INVITACIÓN (?ref=USR_001) --------
+// -------- INVITACIÓN POR ENLACE --------
 const urlParams = new URLSearchParams(window.location.search);
 const REF_PROF_ID = urlParams.get('ref');
 if (REF_PROF_ID) {
@@ -284,7 +312,7 @@ function renderDiasTabs(dias, matchHoy) {
     const activo = d === DIA_SELECCIONADO;
     return `<button onclick="DIA_SELECCIONADO='${d}'; EJ_INDEX=0; renderDiasTabs(${JSON.stringify(dias).replace(/"/g,'&quot;')}, '${matchHoy||''}'); renderEjercicioActual();"
       class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap ${activo ? 'bg-brand shadow' : 'bg-white text-slate-600'}">
-      ${d}${d === matchHoy ? '  Hoy' : ''}
+      ${d}${d === matchHoy ? ' • Hoy' : ''}
     </button>`;
   }).join('');
 }
@@ -317,7 +345,7 @@ function renderEjercicioActual() {
     <div class="bg-white rounded-2xl shadow-sm p-5 space-y-4">
       <div class="flex justify-between items-start">
         <div>
-          <p class="text-xs text-slate-500 font-semibold">Ejercicio ${EJ_INDEX + 1} de ${ejs.length} ${ej.superserie_grupo ? ' Superserie ' + ej.superserie_grupo : ''}</p>
+          <p class="text-xs text-slate-500 font-semibold">Ejercicio ${EJ_INDEX + 1} de ${ejs.length} ${ej.superserie_grupo ? '• Superserie ' + ej.superserie_grupo : ''}</p>
           <h3 class="text-xl font-bold">${ej.nombre_ejercicio}</h3>
           <p class="text-sm text-brand font-semibold">${ej.series} series × ${ej.reps_o_tiempo_obj}</p>
         </div>
@@ -375,10 +403,10 @@ function abrirCargaProgreso(detId) {
   const s = Number(ej.series) || 1;
   let opts = '';
   for (let i = 1; i <= s; i++) opts += `<option value="${i}">Serie ${i}</option>`;
-  openModal('Cargar serie  ' + ej.nombre_ejercicio, `
+  openModal('Cargar serie — ' + ej.nombre_ejercicio, `
     <select id="prog-serie" class="w-full border rounded-xl p-2">${opts}</select>
-    <input id="prog-peso" type="number" step="0.5" placeholder="Peso (kg)  poné 0 si omitiste" class="w-full border rounded-xl p-2" />
-    <input id="prog-reps" type="number" placeholder="Repeticiones  poné 0 si omitiste" class="w-full border rounded-xl p-2" />
+    <input id="prog-peso" type="number" step="0.5" placeholder="Peso (kg) — poné 0 si omitiste" class="w-full border rounded-xl p-2" />
+    <input id="prog-reps" type="number" placeholder="Repeticiones — poné 0 si omitiste" class="w-full border rounded-xl p-2" />
     <input id="prog-notas" type="text" placeholder="Notas opcionales" class="w-full border rounded-xl p-2" />
     <button onclick="guardarProgreso('${ej.detalle_id}','${ej.ejercicio_id}', false)" class="w-full bg-brand py-3 rounded-xl font-semibold">Guardar serie</button>
   `);
@@ -402,10 +430,7 @@ async function guardarProgreso(detId, ejId, confirmOverwrite) {
     if (confirm(res.message)) return guardarProgreso(detId, ejId, true);
     return;
   }
-  if (res.ok) {
-    closeModal();
-    await loadAlumno();
-  } else alert(res.error);
+  if (res.ok) { closeModal(); await loadAlumno(); } else alert(res.error);
 }
 
 async function verNotaEjercicio(detId) {
@@ -479,27 +504,57 @@ async function cambiarColorProf(hex) {
   await apiPost({ action: 'updateColor', user_id: CURRENT_USER.user_id, color_hex: hex });
 }
 
+function highlightTab(activeId) {
+  ['tab-alumnos','tab-rutinas-creadas','tab-constructor','tab-ejercicios'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = id === activeId
+      ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-brand'
+      : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200';
+  });
+}
+
 function setProfTab(tab) {
   const cont = document.getElementById('prof-content');
   if (tab === 'alumnos') {
+    highlightTab('tab-alumnos');
     const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=${CURRENT_USER.user_id}`;
     cont.innerHTML = `
       <div class="flex flex-wrap gap-2 justify-between items-center mb-4">
         <h3 class="font-bold text-lg">Mis Alumnos (${PROF_DATA.alumnos.length})</h3>
-        <div class="flex gap-2">
-          <button onclick="navigator.clipboard.writeText('${inviteUrl}'); alert('Enlace copiado: ${inviteUrl}');" class="px-3 py-2 rounded-xl border text-sm font-semibold">&#128279; Copiar enlace de invitación</button>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="navigator.clipboard.writeText('${inviteUrl}'); alert('Enlace copiado al portapapeles');" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-semibold hover:bg-slate-50">${ICONS.link} Copiar enlace de invitación</button>
           <button onclick="modalNuevoAlumno()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Cargar alumno</button>
         </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead><tr class="border-b text-slate-500"><th class="py-2">Nombre</th><th>Usuario</th><th>Días entr.</th><th>Última conexión</th><th>Rutina activa</th></tr></thead>
+          <thead><tr class="border-b text-slate-500"><th class="py-2">Nombre</th><th>Usuario</th><th>Días entr.</th><th>Última conexión</th><th>Rutina activa</th><th>Acción</th></tr></thead>
           <tbody>
-            ${PROF_DATA.alumnos.map(a => `<tr class="border-b"><td class="py-2 font-semibold">${a.nombre}</td><td>${a.usuario}</td><td>${a.dias_entrenados}</td><td>${a.ultima_conexion}</td><td>${a.rutina_activa}</td></tr>`).join('') || '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sin alumnos aún.</td></tr>'}
+            ${PROF_DATA.alumnos.map(a => `
+              <tr class="border-b">
+                <td class="py-2.5 font-semibold">${a.nombre}</td>
+                <td>${a.usuario}</td>
+                <td>${a.dias_entrenados}</td>
+                <td>${a.ultima_conexion}</td>
+                <td>${a.rutina_activa}</td>
+                <td>
+                  ${a.rutina_activa_id
+                    ? `<button onclick="editarRutinaExistente('${a.rutina_activa_id}')" class="inline-flex items-center gap-1 text-xs text-brand font-semibold hover:underline">${ICONS.edit} Ver / Editar</button>`
+                    : `<button onclick="abrirConstructorNuevo('${a.user_id}')" class="text-xs text-slate-500 hover:underline">Asignar</button>`}
+                </td>
+              </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">Sin alumnos aún.</td></tr>'}
           </tbody>
         </table>
       </div>`;
+  } else if (tab === 'rutinas-creadas') {
+    highlightTab('tab-rutinas-creadas');
+    renderPanelRutinasCreadas(cont);
+  } else if (tab === 'constructor') {
+    highlightTab('tab-constructor');
+    renderConstructorRutinas(cont);
   } else if (tab === 'ejercicios') {
+    highlightTab('tab-ejercicios');
     cont.innerHTML = `
       <div class="flex justify-between items-center mb-4">
         <h3 class="font-bold text-lg">Catálogo de Ejercicios</h3>
@@ -513,19 +568,343 @@ function setProfTab(tab) {
           </tbody>
         </table>
       </div>`;
-  } else if (tab === 'rutinas') {
-    renderConstructorRutinas(cont);
   } else if (tab === 'admin') {
     cargarSuperAdmin(cont);
   }
 }
 
+function renderPanelRutinasCreadas(cont) {
+  cont.innerHTML = `
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-lg">Rutinas Creadas (${PROF_DATA.rutinas.length})</h3>
+      <button onclick="abrirConstructorNuevo()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Nueva Rutina</button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-3">
+      ${PROF_DATA.rutinas.map(r => `
+        <div class="border rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex justify-between items-start">
+              <h4 class="font-bold text-base">${r.nombre_rutina}</h4>
+              <span class="text-xs px-2 py-0.5 rounded-full ${String(r.activa).toUpperCase()==='TRUE'?'bg-green-100 text-green-800':'bg-slate-100 text-slate-500'}">${String(r.activa).toUpperCase()==='TRUE'?'Activa':'Inactiva'}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Alumno: <strong>${r.alumno_nombre}</strong> • ${r.cant_ejercicios} ejercicios • ${r.dias.length} día(s)</p>
+            <p class="text-xs text-slate-400">Objetivo: ${r.objetivo || '-'}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="editarRutinaExistente('${r.rutina_id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-slate-50">${ICONS.edit} Ver / Editar</button>
+            <button onclick="modalReplicarRutina('${r.rutina_id}', '${r.nombre_rutina.replace(/'/g,"\\'")}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand text-xs font-semibold">${ICONS.copy} Asignar a varios</button>
+            <button onclick="enviarWhatsAppRutina('${r.rutina_id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">${ICONS.whatsapp} WhatsApp</button>
+          </div>
+        </div>`).join('') || '<p class="text-slate-400 text-sm">Todavía no creaste rutinas.</p>'}
+    </div>
+  `;
+}
+
+function modalReplicarRutina(rutId, nombre) {
+  const checks = PROF_DATA.alumnos.map(a => `
+    <label class="flex items-center gap-2 p-2 border rounded-xl cursor-pointer hover:bg-slate-50">
+      <input type="checkbox" value="${a.user_id}" class="chk-replicar w-4 h-4" />
+      <span><strong>${a.nombre}</strong> (${a.usuario})</span>
+    </label>`).join('');
+  openModal(`Replicar "${nombre}"`, `
+    <p class="text-slate-600 text-xs">Seleccioná los alumnos a los que querés copiar esta rutina. Cada uno tendrá una copia independiente para registrar sus propios pesos.</p>
+    <div class="space-y-1.5 max-h-60 overflow-y-auto">${checks || '<p class="text-slate-400">No tenés alumnos cargados.</p>'}</div>
+    <button onclick="confirmarReplicarRutina('${rutId}')" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Replicar en alumnos seleccionados</button>
+  `);
+}
+
+async function confirmarReplicarRutina(sourceId) {
+  const ids = [...document.querySelectorAll('.chk-replicar:checked')].map(c => c.value);
+  if (!ids.length) return alert('Seleccioná al menos un alumno.');
+  const res = await apiPost({ action: 'cloneRutinaToAlumnos', source_rutina_id: sourceId, alumno_ids: ids });
+  if (res.ok) {
+    alert(`¡Rutina replicada en ${res.count} alumno(s)!`);
+    closeModal();
+    loadProfesor();
+  } else alert(res.error);
+}
+
+async function enviarWhatsAppRutina(rutId) {
+  const d = await apiPost({ action: 'getRutinaDetalle', rutina_id: rutId });
+  if (!d.ok) return alert(d.error);
+  const al = PROF_DATA.alumnos.find(a => a.user_id === d.rutina.alumno_id);
+  const tel = al ? String(al.telefono || '').replace(/\D/g, '') : '';
+  const dias = [...new Set(d.ejercicios.map(e => e.dia))];
+  let txt = `*${d.rutina.nombre_rutina}*\n`;
+  if (d.rutina.objetivo) txt += `Objetivo: ${d.rutina.objetivo}\n`;
+  dias.forEach(dia => {
+    txt += `\n*${dia}*\n`;
+    d.ejercicios.filter(e => e.dia === dia).forEach((e, i) => {
+      txt += `${i+1}. ${e.nombre} — ${e.series}x${e.reps_o_tiempo_obj} (desc: ${e.descanso_series_seg}s)\n`;
+    });
+  });
+  txt += `\nSeguí tu rutina y cargá tus pesos acá:\n${window.location.origin}${window.location.pathname}`;
+  const url = tel ? `https://wa.me/${tel}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+  window.open(url, '_blank');
+}
+
+// -------- CONSTRUCTOR DE RUTINAS (CHECKBOXES + MULTI-DÍA + DRAG & DROP) --------
+function abrirConstructorNuevo(preAlumnoId = '') {
+  CONSTRUCTOR = {
+    rutina_id: '',
+    alumno_id: preAlumnoId || (PROF_DATA.alumnos[0] ? PROF_DATA.alumnos[0].user_id : ''),
+    nombre_rutina: '',
+    objetivo: '',
+    peso_kg: '',
+    estatura_cm: '',
+    dias_objetivo: '',
+    dias: ['Lunes - Empuje'],
+    dia_activo: 'Lunes - Empuje',
+    ejercicios: [],
+    notas_dia: {}
+  };
+  setProfTab('constructor');
+}
+
+async function editarRutinaExistente(rutId) {
+  const d = await apiPost({ action: 'getRutinaDetalle', rutina_id: rutId });
+  if (!d.ok) return alert(d.error);
+  const dias = [...new Set(d.ejercicios.map(e => e.dia))];
+  const notasMap = {};
+  (d.notasDia || []).forEach(n => { notasMap[n.dia] = n.nota_general; });
+  CONSTRUCTOR = {
+    rutina_id: d.rutina.rutina_id,
+    alumno_id: d.rutina.alumno_id,
+    nombre_rutina: d.rutina.nombre_rutina,
+    objetivo: d.rutina.objetivo || '',
+    peso_kg: d.rutina.peso_kg || '',
+    estatura_cm: d.rutina.estatura_cm || '',
+    dias_objetivo: d.rutina.dias_objetivo || '',
+    dias: dias.length ? dias : ['Lunes - Empuje'],
+    dia_activo: dias.length ? dias[0] : 'Lunes - Empuje',
+    ejercicios: d.ejercicios.map(e => ({
+      dia: e.dia,
+      ejercicio_id: e.ejercicio_id,
+      nombre: e.nombre,
+      grupo: e.grupo,
+      series: e.series,
+      reps_o_tiempo_obj: e.reps_o_tiempo_obj,
+      descanso_series_seg: e.descanso_series_seg,
+      descanso_ejercicio_seg: e.descanso_ejercicio_seg,
+      superserie_grupo: e.superserie_grupo || '',
+      nota_ejercicio: e.nota_ejercicio || ''
+    })),
+    notas_dia: notasMap
+  };
+  setProfTab('constructor');
+}
+
+function renderConstructorRutinas(cont) {
+  const alumOpts = PROF_DATA.alumnos.map(a => `<option value="${a.user_id}" ${a.user_id===CONSTRUCTOR.alumno_id?'selected':''}>${a.nombre}</option>`).join('');
+  const grupos = [...new Set(PROF_DATA.ejercicios.map(e => e['GRUPO MUSCULAR']))];
+
+  cont.innerHTML = `
+    <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+      <h3 class="font-bold text-lg">${CONSTRUCTOR.rutina_id ? 'Editando Rutina: ' + CONSTRUCTOR.nombre_rutina : 'Constructor de Rutinas (Multi-día)'}</h3>
+      ${CONSTRUCTOR.rutina_id ? `<button onclick="enviarWhatsAppRutina('${CONSTRUCTOR.rutina_id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-green-600 text-white text-sm font-semibold">${ICONS.whatsapp} Enviar por WhatsApp</button>` : ''}
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-2 mb-4">
+      <select id="r-alumno" onchange="CONSTRUCTOR.alumno_id=this.value" class="border rounded-xl p-2">${alumOpts}</select>
+      <input id="r-nombre" value="${CONSTRUCTOR.nombre_rutina}" oninput="CONSTRUCTOR.nombre_rutina=this.value" placeholder="Nombre de la rutina" class="border rounded-xl p-2" />
+      <input id="r-obj" value="${CONSTRUCTOR.objetivo}" oninput="CONSTRUCTOR.objetivo=this.value" placeholder="Objetivo (ej: Ganar masa)" class="border rounded-xl p-2" />
+      <input id="r-peso" type="number" value="${CONSTRUCTOR.peso_kg}" oninput="CONSTRUCTOR.peso_kg=this.value" placeholder="Peso actual (kg)" class="border rounded-xl p-2" />
+      <input id="r-est" type="number" value="${CONSTRUCTOR.estatura_cm}" oninput="CONSTRUCTOR.estatura_cm=this.value" placeholder="Estatura (cm)" class="border rounded-xl p-2" />
+      <input id="r-dias-obj" type="number" value="${CONSTRUCTOR.dias_objetivo}" oninput="CONSTRUCTOR.dias_objetivo=this.value" placeholder="Días objetivo" class="border rounded-xl p-2" />
+    </div>
+
+    <!-- PESTAÑAS DE DÍAS -->
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      ${CONSTRUCTOR.dias.map(d => `
+        <button onclick="CONSTRUCTOR.dia_activo='${d.replace(/'/g,"\\'")}'; renderConstructorRutinas(document.getElementById('prof-content'));"
+          class="px-3 py-1.5 rounded-xl text-sm font-semibold ${d===CONSTRUCTOR.dia_activo?'bg-brand shadow':'bg-slate-100'}">${d}</button>`).join('')}
+      <button onclick="agregarNuevoDia()" class="px-3 py-1.5 rounded-xl text-sm font-semibold border border-dashed border-slate-400 hover:bg-slate-50">+ Agregar día</button>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <!-- PANEL IZQUIERDO: SELECTOR CON CHECKBOXES -->
+      <div class="border rounded-2xl p-3 space-y-2 bg-slate-50">
+        <div class="flex justify-between items-center gap-2">
+          <strong class="text-sm">1. Seleccionar ejercicios (checkbox)</strong>
+          <select id="filtro-grupo" onchange="filtrarListaCheckboxes(this.value)" class="border rounded-lg px-2 py-1 text-xs bg-white">
+            <option value="">Todos los grupos</option>
+            ${grupos.map(g => `<option value="${g}">${g}</option>`).join('')}
+          </select>
+        </div>
+        <div id="lista-checkboxes" class="max-h-72 overflow-y-auto space-y-1 pr-1">
+          ${renderCheckboxesHtml('')}
+        </div>
+        <button onclick="agregarCheckboxesAlDia()" class="w-full py-2.5 rounded-xl bg-brand text-sm font-semibold shadow">Agregar seleccionados a "${CONSTRUCTOR.dia_activo}"</button>
+      </div>
+
+      <!-- PANEL DERECHO: EJERCICIOS DEL DÍA (DRAG & DROP) -->
+      <div class="border rounded-2xl p-3 space-y-2">
+        <strong class="text-sm">2. Ejercicios de "${CONSTRUCTOR.dia_activo}" (arrastrá para ordenar)</strong>
+        <div id="lista-dia-actual" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        <textarea id="r-nota-dia" oninput="CONSTRUCTOR.notas_dia[CONSTRUCTOR.dia_activo]=this.value" placeholder="Nota general del día (opcional)" class="w-full border rounded-xl p-2 text-sm mt-2">${CONSTRUCTOR.notas_dia[CONSTRUCTOR.dia_activo] || ''}</textarea>
+      </div>
+    </div>
+
+    <button onclick="publicarRutina()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:opacity-90">
+      ${CONSTRUCTOR.rutina_id ? 'Guardar cambios en la Rutina' : 'Publicar Rutina y Notificar Alumno'}
+    </button>
+  `;
+  renderEjerciciosDelDiaActual();
+}
+
+function renderCheckboxesHtml(grupoFiltro) {
+  return PROF_DATA.ejercicios
+    .filter(e => !grupoFiltro || e['GRUPO MUSCULAR'] === grupoFiltro)
+    .map(e => `
+      <label class="flex items-center gap-2 bg-white p-2 rounded-lg border cursor-pointer hover:bg-blue-50 text-xs">
+        <input type="checkbox" value="${e.ejercicio_id}" class="chk-ej-constructor w-4 h-4" />
+        <span class="flex-1"><strong>${e.EJERCICIO}</strong> <span class="text-slate-400">(${e['GRUPO MUSCULAR']})</span></span>
+      </label>`).join('');
+}
+
+function filtrarListaCheckboxes(grupo) {
+  document.getElementById('lista-checkboxes').innerHTML = renderCheckboxesHtml(grupo);
+}
+
+function agregarNuevoDia() {
+  const nombre = prompt('Nombre del nuevo día (ej: Miércoles - Tracción):');
+  if (!nombre || !nombre.trim()) return;
+  const clean = nombre.trim();
+  if (!CONSTRUCTOR.dias.includes(clean)) CONSTRUCTOR.dias.push(clean);
+  CONSTRUCTOR.dia_activo = clean;
+  renderConstructorRutinas(document.getElementById('prof-content'));
+}
+
+function agregarCheckboxesAlDia() {
+  const checks = [...document.querySelectorAll('.chk-ej-constructor:checked')];
+  if (!checks.length) return alert('Marcá al menos un ejercicio.');
+  checks.forEach(c => {
+    const ej = PROF_DATA.ejercicios.find(e => e.ejercicio_id === c.value);
+    if (!ej) return;
+    CONSTRUCTOR.ejercicios.push({
+      dia: CONSTRUCTOR.dia_activo,
+      ejercicio_id: ej.ejercicio_id,
+      nombre: ej.EJERCICIO,
+      grupo: ej['GRUPO MUSCULAR'],
+      series: 4,
+      reps_o_tiempo_obj: '10-12',
+      descanso_series_seg: 90,
+      descanso_ejercicio_seg: 120,
+      superserie_grupo: '',
+      nota_ejercicio: ''
+    });
+    c.checked = false;
+  });
+  renderEjerciciosDelDiaActual();
+}
+
+function renderEjerciciosDelDiaActual() {
+  const el = document.getElementById('lista-dia-actual');
+  if (!el) return;
+  const items = CONSTRUCTOR.ejercicios
+    .map((e, globalIdx) => ({ ...e, globalIdx }))
+    .filter(e => e.dia === CONSTRUCTOR.dia_activo);
+
+  if (!items.length) {
+    el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Todavía no agregaste ejercicios a este día.</p>`;
+    return;
+  }
+
+  el.innerHTML = items.map((x, localIdx) => `
+    <div draggable="true"
+      ondragstart="onDragStart(event, ${x.globalIdx})"
+      ondragover="onDragOver(event)"
+      ondragleave="onDragLeave(event)"
+      ondrop="onDrop(event, ${x.globalIdx})"
+      class="flex items-center gap-2 bg-slate-50 border rounded-xl p-2 cursor-move hover:bg-slate-100 transition">
+      <div class="shrink-0">${ICONS.grip}</div>
+      <div class="flex-1 min-w-0 text-xs">
+        <div class="font-bold truncate">${localIdx + 1}. ${x.nombre} ${x.superserie_grupo ? `<span class="text-brand">[${x.superserie_grupo}]</span>` : ''}</div>
+        <div class="text-slate-500">${x.series}×${x.reps_o_tiempo_obj} • Desc: ${x.descanso_series_seg}s ${x.nota_ejercicio ? '• Con nota' : ''}</div>
+      </div>
+      <button onclick="modalEditarEjItem(${x.globalIdx})" title="Editar" class="p-1.5 rounded-lg hover:bg-white text-slate-600">${ICONS.edit}</button>
+      <button onclick="CONSTRUCTOR.ejercicios.splice(${x.globalIdx},1); renderEjerciciosDelDiaActual();" title="Borrar" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600">${ICONS.trash}</button>
+    </div>`).join('');
+}
+
+function onDragStart(ev, globalIdx) {
+  DRAG_INDEX = globalIdx;
+  ev.currentTarget.classList.add('dragging');
+}
+function onDragOver(ev) {
+  ev.preventDefault();
+  ev.currentTarget.classList.add('drag-over');
+}
+function onDragLeave(ev) {
+  ev.currentTarget.classList.remove('drag-over');
+}
+function onDrop(ev, targetGlobalIdx) {
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drag-over');
+  if (DRAG_INDEX === null || DRAG_INDEX === targetGlobalIdx) return;
+  const moved = CONSTRUCTOR.ejercicios.splice(DRAG_INDEX, 1)[0];
+  CONSTRUCTOR.ejercicios.splice(targetGlobalIdx, 0, moved);
+  DRAG_INDEX = null;
+  renderEjerciciosDelDiaActual();
+}
+
+function modalEditarEjItem(idx) {
+  const x = CONSTRUCTOR.ejercicios[idx];
+  openModal('Editar: ' + x.nombre, `
+    <div class="grid grid-cols-2 gap-2">
+      <label class="text-xs">Series <input id="ed-s" type="number" value="${x.series}" class="w-full border rounded-lg p-2 mt-1" /></label>
+      <label class="text-xs">Reps o Tiempo <input id="ed-r" value="${x.reps_o_tiempo_obj}" class="w-full border rounded-lg p-2 mt-1" /></label>
+      <label class="text-xs">Desc. series (s) <input id="ed-ds" type="number" value="${x.descanso_series_seg}" class="w-full border rounded-lg p-2 mt-1" /></label>
+      <label class="text-xs">Desc. ej. (s) <input id="ed-de" type="number" value="${x.descanso_ejercicio_seg}" class="w-full border rounded-lg p-2 mt-1" /></label>
+    </div>
+    <label class="text-xs block">Superserie (ej: S1, o dejar vacío) <input id="ed-ss" value="${x.superserie_grupo||''}" class="w-full border rounded-lg p-2 mt-1" /></label>
+    <label class="text-xs block">Nota del ejercicio <textarea id="ed-n" class="w-full border rounded-lg p-2 mt-1">${x.nota_ejercicio||''}</textarea></label>
+    <button onclick="guardarEdicionItem(${idx})" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar</button>
+  `);
+}
+
+function guardarEdicionItem(idx) {
+  const x = CONSTRUCTOR.ejercicios[idx];
+  x.series = document.getElementById('ed-s').value;
+  x.reps_o_tiempo_obj = document.getElementById('ed-r').value;
+  x.descanso_series_seg = document.getElementById('ed-ds').value;
+  x.descanso_ejercicio_seg = document.getElementById('ed-de').value;
+  x.superserie_grupo = document.getElementById('ed-ss').value.trim();
+  x.nota_ejercicio = document.getElementById('ed-n').value.trim();
+  closeModal();
+  renderEjerciciosDelDiaActual();
+}
+
+async function publicarRutina() {
+  if (!CONSTRUCTOR.ejercicios.length) return alert('Agregá al menos un ejercicio.');
+  const notasArr = Object.keys(CONSTRUCTOR.notas_dia).map(dia => ({ dia, nota_general: CONSTRUCTOR.notas_dia[dia] }));
+  const res = await apiPost({
+    action: 'saveRutinaCompleta',
+    rutina_id: CONSTRUCTOR.rutina_id,
+    profesor_id: CURRENT_USER.user_id,
+    alumno_id: CONSTRUCTOR.alumno_id,
+    nombre_rutina: CONSTRUCTOR.nombre_rutina || 'Rutina',
+    objetivo: CONSTRUCTOR.objetivo,
+    peso_kg: CONSTRUCTOR.peso_kg,
+    estatura_cm: CONSTRUCTOR.estatura_cm,
+    dias_objetivo: CONSTRUCTOR.dias_objetivo,
+    ejercicios: CONSTRUCTOR.ejercicios,
+    notasDia: notasArr
+  });
+  if (res.ok) {
+    alert(CONSTRUCTOR.rutina_id ? '¡Rutina actualizada!' : '¡Rutina publicada y notificación enviada!');
+    await loadProfesor();
+    setProfTab('rutinas-creadas');
+  } else alert(res.error);
+}
+
+// -------- ALTA ALUMNO / EJERCICIOS / SUPERADMIN --------
 function modalNuevoAlumno() {
   openModal('Cargar Alumno Manual', `
     <input id="na-nombre" placeholder="Nombre completo" class="w-full border rounded-xl p-2" />
     <input id="na-user" placeholder="Usuario" class="w-full border rounded-xl p-2" />
     <input id="na-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl p-2" />
-    <input id="na-tel" placeholder="Teléfono" class="w-full border rounded-xl p-2" />
+    <input id="na-tel" placeholder="Teléfono (ej: 549341...)" class="w-full border rounded-xl p-2" />
     <button onclick="guardarNuevoAlumno()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar alumno</button>
   `);
 }
@@ -571,118 +950,10 @@ async function guardarNuevoEjercicio() {
   if (res.ok) { alert('Guardado con ID: ' + res.ejercicio_id); closeModal(); loadProfesor(); } else alert(res.error);
 }
 
-function renderConstructorRutinas(cont) {
-  const alumOpts = PROF_DATA.alumnos.map(a => `<option value="${a.user_id}">${a.nombre}</option>`).join('');
-  const ejOpts = PROF_DATA.ejercicios.map(e => `<option value="${e.ejercicio_id}">${e.EJERCICIO} (${e['GRUPO MUSCULAR']})</option>`).join('');
-  cont.innerHTML = `
-    <h3 class="font-bold text-lg mb-3">Constructor de Rutinas</h3>
-    <div class="grid md:grid-cols-3 gap-2 mb-4">
-      <select id="r-alumno" class="border rounded-xl p-2">${alumOpts}</select>
-      <input id="r-nombre" placeholder="Nombre de la rutina" class="border rounded-xl p-2" />
-      <input id="r-obj" placeholder="Objetivo (ej: Ganar masa)" class="border rounded-xl p-2" />
-      <input id="r-peso" type="number" placeholder="Peso actual (kg)" class="border rounded-xl p-2" />
-      <input id="r-est" type="number" placeholder="Estatura (cm)" class="border rounded-xl p-2" />
-      <input id="r-dias" type="number" placeholder="Días objetivo" class="border rounded-xl p-2" />
-    </div>
-    <div class="bg-slate-50 p-3 rounded-xl space-y-2 mb-4">
-      <div class="grid md:grid-cols-4 gap-2">
-        <input id="d-dia" value="Lunes - Empuje" placeholder="Día" class="border rounded-xl p-2" />
-        <select id="d-ej" class="border rounded-xl p-2">${ejOpts}</select>
-        <input id="d-series" type="number" value="4" placeholder="Series" class="border rounded-xl p-2" />
-        <input id="d-reps" value="10-12" placeholder="Reps o tiempo" class="border rounded-xl p-2" />
-        <input id="d-des-s" type="number" value="90" placeholder="Descanso series (s)" class="border rounded-xl p-2" />
-        <input id="d-des-e" type="number" value="120" placeholder="Descanso ej (s)" class="border rounded-xl p-2" />
-        <input id="d-nota" placeholder="Nota opcional del ejercicio" class="border rounded-xl p-2 md:col-span-2" />
-      </div>
-      <button onclick="agregarEjercicioDraft()" class="px-4 py-2 rounded-xl bg-brand text-sm font-semibold">+ Agregar a la rutina</button>
-    </div>
-    <div id="r-draft-list" class="space-y-1 mb-4"></div>
-    <textarea id="r-nota-dia" placeholder="Nota general del día (opcional)" class="w-full border rounded-xl p-2 mb-3"></textarea>
-    <button onclick="publicarRutina()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold">Publicar Rutina y Notificar Alumno</button>
-  `;
-  renderDraftList();
-}
-
-function agregarEjercicioDraft() {
-  const ejId = document.getElementById('d-ej').value;
-  const ej = PROF_DATA.ejercicios.find(e => e.ejercicio_id === ejId);
-  const item = {
-    dia: document.getElementById('d-dia').value,
-    ejercicio_id: ejId,
-    nombre: ej.EJERCICIO,
-    grupo: ej['GRUPO MUSCULAR'],
-    series: document.getElementById('d-series').value,
-    reps_o_tiempo_obj: document.getElementById('d-reps').value,
-    descanso_series_seg: document.getElementById('d-des-s').value,
-    descanso_ejercicio_seg: document.getElementById('d-des-e').value,
-    superserie_grupo: '',
-    nota_ejercicio: document.getElementById('d-nota').value
-  };
-  RUTINA_DRAFT.push(item);
-  renderDraftList();
-
-  // Recomendación de superserie (3 mismo grupo + 3 antagonista)
-  const mismo = PROF_DATA.ejercicios.filter(e => e['GRUPO MUSCULAR'] === ej['GRUPO MUSCULAR'] && e.ejercicio_id !== ejId).slice(0,3);
-  const antGrupo = ANTAGONISTAS[ej['GRUPO MUSCULAR']] || '';
-  const antag = PROF_DATA.ejercicios.filter(e => e['GRUPO MUSCULAR'] === antGrupo).slice(0,3);
-  openModal('¿Deseás hacerlo superserie con otro ejercicio?', `
-    <p class="font-semibold text-xs text-slate-500">Mismo grupo (${ej['GRUPO MUSCULAR']}):</p>
-    ${mismo.map(x => `<button onclick="marcarSuperserie('${x.ejercicio_id}')" class="block w-full text-left border rounded-lg p-2 hover:bg-slate-50">${x.EJERCICIO}</button>`).join('') || '<p class="text-xs text-slate-400">Sin sugerencias</p>'}
-    <p class="font-semibold text-xs text-slate-500 mt-2">Antagonista (${antGrupo}):</p>
-    ${antag.map(x => `<button onclick="marcarSuperserie('${x.ejercicio_id}')" class="block w-full text-left border rounded-lg p-2 hover:bg-slate-50">${x.EJERCICIO}</button>`).join('') || '<p class="text-xs text-slate-400">Sin sugerencias</p>'}
-    <button onclick="closeModal()" class="w-full py-2 mt-2 bg-slate-100 rounded-xl">No, dejar ejercicio simple</button>
-  `);
-}
-
-function marcarSuperserie(ejId2) {
-  const idx = RUTINA_DRAFT.length - 1;
-  RUTINA_DRAFT[idx].superserie_grupo = 'S' + (idx + 1);
-  const ej2 = PROF_DATA.ejercicios.find(e => e.ejercicio_id === ejId2);
-  RUTINA_DRAFT.push({
-    ...RUTINA_DRAFT[idx],
-    ejercicio_id: ej2.ejercicio_id,
-    nombre: ej2.EJERCICIO,
-    grupo: ej2['GRUPO MUSCULAR']
-  });
-  closeModal();
-  renderDraftList();
-}
-
-function renderDraftList() {
-  const el = document.getElementById('r-draft-list');
-  if (!el) return;
-  el.innerHTML = RUTINA_DRAFT.map((x, i) => `
-    <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded-lg text-sm">
-      <span><strong>${x.dia}</strong>: ${x.nombre} (${x.series}×${x.reps_o_tiempo_obj}) ${x.superserie_grupo ? '['+x.superserie_grupo+']' : ''}</span>
-      <button onclick="RUTINA_DRAFT.splice(${i},1); renderDraftList();" class="text-red-600 font-bold">&times;</button>
-    </div>`).join('');
-}
-
-async function publicarRutina() {
-  if (!RUTINA_DRAFT.length) return alert('Agregá al menos un ejercicio');
-  const res = await apiPost({
-    action: 'saveRutinaCompleta',
-    profesor_id: CURRENT_USER.user_id,
-    alumno_id: document.getElementById('r-alumno').value,
-    nombre_rutina: document.getElementById('r-nombre').value || 'Rutina',
-    objetivo: document.getElementById('r-obj').value,
-    peso_kg: document.getElementById('r-peso').value,
-    estatura_cm: document.getElementById('r-est').value,
-    dias_objetivo: document.getElementById('r-dias').value,
-    ejercicios: RUTINA_DRAFT,
-    notasDia: [{ dia: document.getElementById('d-dia').value, nota_general: document.getElementById('r-nota-dia').value }]
-  });
-  if (res.ok) {
-    alert('¡Rutina publicada y notificación enviada!');
-    RUTINA_DRAFT = [];
-    loadProfesor();
-  } else alert(res.error);
-}
-
 async function cargarSuperAdmin(cont) {
   const d = await apiPost({ action: 'getAllData' });
   cont.innerHTML = `
-    <h3 class="font-bold text-lg mb-3">Superpanel Admin  Usuarios</h3>
+    <h3 class="font-bold text-lg mb-3">Superpanel Admin — Usuarios</h3>
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
         <thead><tr class="border-b"><th class="py-2">ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acción</th></tr></thead>
