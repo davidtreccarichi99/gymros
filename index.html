@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gym GestiÛn Pro</title>
+  <title>Gym Gesti√≥n Pro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
@@ -18,7 +18,7 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
 
 <script>
-  // ?? REEMPLAZ¡ ESTA URL POR LA URL /exec DE TU WEB APP DE APPS SCRIPT
+  // ?? REEMPLAZ√Å ESTA URL POR LA URL /exec DE TU WEB APP DE APPS SCRIPT
   const API_URL = "https://script.google.com/macros/s/AKfycbz7JMd7vJW8heJpzcc6JdZZxgtkpwuhqSRzsTSgY1jesOdXO2quvm4nx1XUcVdYNkph/exec";
   const ONESIGNAL_APP_ID = "26bae64d-45a5-4c20-9116-4ab7e8a671da";
 
@@ -35,24 +35,24 @@
   <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-6 space-y-5">
     <div class="text-center">
       <div id="login-badge" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand text-2xl font-bold mb-2">G</div>
-      <h1 class="text-2xl font-bold">Gym GestiÛn Pro</h1>
-      <p id="login-subtitle" class="text-sm text-slate-500">Ingres· con tu usuario y contraseÒa</p>
+      <h1 class="text-2xl font-bold">Gym Gesti√≥n Pro</h1>
+      <p id="login-subtitle" class="text-sm text-slate-500">Ingres√° con tu usuario y contrase√±a</p>
     </div>
 
     <div id="form-login" class="space-y-3">
       <input id="login-user" type="text" placeholder="Usuario" class="w-full border rounded-xl px-4 py-3 outline-none focus:ring-2" />
-      <input id="login-pass" type="password" placeholder="ContraseÒa" class="w-full border rounded-xl px-4 py-3 outline-none focus:ring-2" />
+      <input id="login-pass" type="password" placeholder="Contrase√±a" class="w-full border rounded-xl px-4 py-3 outline-none focus:ring-2" />
       <button onclick="doLogin()" class="w-full bg-brand font-semibold py-3 rounded-xl shadow hover:opacity-90 transition">Ingresar</button>
     </div>
 
     <div id="form-register" class="hidden space-y-3">
       <div class="bg-blue-50 text-blue-800 text-sm p-3 rounded-xl">
-        Te invitÛ el profesor: <strong id="ref-prof-name"></strong>
+        Te invit√≥ el profesor: <strong id="ref-prof-name"></strong>
       </div>
       <input id="reg-nombre" type="text" placeholder="Tu nombre completo" class="w-full border rounded-xl px-4 py-3" />
-      <input id="reg-user" type="text" placeholder="ElegÌ un nombre de usuario" class="w-full border rounded-xl px-4 py-3" />
-      <input id="reg-pass" type="password" placeholder="ContraseÒa" class="w-full border rounded-xl px-4 py-3" />
-      <input id="reg-tel" type="tel" placeholder="TelÈfono (opcional)" class="w-full border rounded-xl px-4 py-3" />
+      <input id="reg-user" type="text" placeholder="Eleg√≠ un nombre de usuario" class="w-full border rounded-xl px-4 py-3" />
+      <input id="reg-pass" type="password" placeholder="Contrase√±a" class="w-full border rounded-xl px-4 py-3" />
+      <input id="reg-tel" type="tel" placeholder="Tel√©fono (opcional)" class="w-full border rounded-xl px-4 py-3" />
       <button onclick="doRegisterRef()" class="w-full bg-brand font-semibold py-3 rounded-xl shadow">Crear mi cuenta</button>
     </div>
     <p id="login-error" class="text-sm text-red-600 text-center hidden"></p>
@@ -63,12 +63,12 @@
 <div id="view-app" class="hidden min-h-screen flex flex-col">
   <header class="bg-brand shadow px-4 py-3 flex items-center justify-between">
     <div>
-      <h2 id="header-saludo" class="font-bold text-lg">°Hola!</h2>
+      <h2 id="header-saludo" class="font-bold text-lg">¬°Hola!</h2>
       <p id="header-rol" class="text-xs opacity-85"></p>
     </div>
     <div class="flex items-center gap-2">
       <button onclick="activarNotificaciones()" class="text-xs bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30">
-        ?? øRecibir notificaciones?
+        ?? ¬øRecibir notificaciones?
       </button>
       <button onclick="logout()" class="text-xs bg-black/20 px-3 py-1.5 rounded-lg">Salir</button>
     </div>
@@ -100,7 +100,7 @@
   </main>
 </div>
 
-<!-- MODAL GEN…RICO -->
+<!-- MODAL GEN√âRICO -->
 <div id="modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
   <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl">
     <div class="flex justify-between items-center">
@@ -129,7 +129,7 @@ const ANTAGONISTAS = {
   HOMBROS: 'ESPALDA', GLUTEOS: 'CORE', CORE: 'GLUTEOS'
 };
 
-const DIAS_SEMANA = ['Domingo','Lunes','Martes','MiÈrcoles','Jueves','Viernes','S·bado'];
+const DIAS_SEMANA = ['Domingo','Lunes','Martes','Mi√©rcoles','Jueves','Viernes','S√°bado'];
 
 // -------- HELPERS --------
 async function apiPost(payload) {
@@ -180,7 +180,7 @@ async function activarNotificaciones() {
       if (subId && CURRENT_USER) {
         await apiPost({ action: 'saveOneSignalId', user_id: CURRENT_USER.user_id, onesignal_id: subId });
       }
-      alert('°Notificaciones activadas!');
+      alert('¬°Notificaciones activadas!');
     } else if ('Notification' in window) {
       const p = await Notification.requestPermission();
       alert(p === 'granted' ? 'Permiso concedido en el navegador.' : 'Permiso denegado.');
@@ -190,7 +190,7 @@ async function activarNotificaciones() {
   }
 }
 
-// -------- DETECCI”N DE ENLACE DE INVITACI”N (?ref=USR_001) --------
+// -------- DETECCI√ìN DE ENLACE DE INVITACI√ìN (?ref=USR_001) --------
 const urlParams = new URLSearchParams(window.location.search);
 const REF_PROF_ID = urlParams.get('ref');
 if (REF_PROF_ID) {
@@ -202,7 +202,7 @@ if (REF_PROF_ID) {
         document.getElementById('ref-prof-name').innerText = d.nombre;
         document.getElementById('form-login').classList.add('hidden');
         document.getElementById('form-register').classList.remove('hidden');
-        document.getElementById('login-subtitle').innerText = 'Complet· tus datos para sumarte';
+        document.getElementById('login-subtitle').innerText = 'Complet√° tus datos para sumarte';
       }
     });
 }
@@ -235,7 +235,7 @@ async function doRegisterRef() {
     profesor_id: REF_PROF_ID
   });
   if (!res.ok) return alert(res.error);
-  alert('°Cuenta creada! Ahora inici· sesiÛn.');
+  alert('¬°Cuenta creada! Ahora inici√° sesi√≥n.');
   window.location.href = window.location.pathname;
 }
 
@@ -245,7 +245,7 @@ async function iniciarApp() {
   applyTheme(CURRENT_USER.color_hex);
   document.getElementById('view-login').classList.add('hidden');
   document.getElementById('view-app').classList.remove('hidden');
-  document.getElementById('header-saludo').innerText = `°Hola, ${CURRENT_USER.nombre}!`;
+  document.getElementById('header-saludo').innerText = `¬°Hola, ${CURRENT_USER.nombre}!`;
   document.getElementById('header-rol').innerText = CURRENT_USER.rol;
 
   if (CURRENT_USER.rol === 'ALUMNO') {
@@ -265,7 +265,7 @@ async function loadAlumno() {
   ALUMNO_DATA = res;
   const cont = document.getElementById('alumno-contenido');
   if (!res.rutina || !res.ejercicios.length) {
-    cont.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-slate-500">Tu profesor todavÌa no te asignÛ una rutina activa.</div>`;
+    cont.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-slate-500">Tu profesor todav√≠a no te asign√≥ una rutina activa.</div>`;
     return;
   }
 
@@ -284,7 +284,7 @@ function renderDiasTabs(dias, matchHoy) {
     const activo = d === DIA_SELECCIONADO;
     return `<button onclick="DIA_SELECCIONADO='${d}'; EJ_INDEX=0; renderDiasTabs(${JSON.stringify(dias).replace(/"/g,'&quot;')}, '${matchHoy||''}'); renderEjercicioActual();"
       class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap ${activo ? 'bg-brand shadow' : 'bg-white text-slate-600'}">
-      ${d}${d === matchHoy ? ' ï Hoy' : ''}
+      ${d}${d === matchHoy ? ' ¬ï Hoy' : ''}
     </button>`;
   }).join('');
 }
@@ -295,14 +295,14 @@ function renderEjercicioActual() {
   const notaDia = (ALUMNO_DATA.notasDia || []).find(n => n.dia === DIA_SELECCIONADO && n.nota_general);
   if (notaDia) {
     notaBox.classList.remove('hidden');
-    notaBox.innerHTML = `<strong>Nota del dÌa:</strong> ${notaDia.nota_general}`;
+    notaBox.innerHTML = `<strong>Nota del d√≠a:</strong> ${notaDia.nota_general}`;
   } else {
     notaBox.classList.add('hidden');
   }
 
   const ejs = ALUMNO_DATA.ejercicios.filter(e => e.dia === DIA_SELECCIONADO);
   if (!ejs.length) {
-    cont.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center">Hoy es dÌa de descanso. ElegÌ otro dÌa arriba si querÈs adelantar.</div>`;
+    cont.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center">Hoy es d√≠a de descanso. Eleg√≠ otro d√≠a arriba si quer√©s adelantar.</div>`;
     return;
   }
 
@@ -317,9 +317,9 @@ function renderEjercicioActual() {
     <div class="bg-white rounded-2xl shadow-sm p-5 space-y-4">
       <div class="flex justify-between items-start">
         <div>
-          <p class="text-xs text-slate-500 font-semibold">Ejercicio ${EJ_INDEX + 1} de ${ejs.length} ${ej.superserie_grupo ? 'ï Superserie ' + ej.superserie_grupo : ''}</p>
+          <p class="text-xs text-slate-500 font-semibold">Ejercicio ${EJ_INDEX + 1} de ${ejs.length} ${ej.superserie_grupo ? '¬ï Superserie ' + ej.superserie_grupo : ''}</p>
           <h3 class="text-xl font-bold">${ej.nombre_ejercicio}</h3>
-          <p class="text-sm text-brand font-semibold">${ej.series} series ◊ ${ej.reps_o_tiempo_obj}</p>
+          <p class="text-sm text-brand font-semibold">${ej.series} series √ó ${ej.reps_o_tiempo_obj}</p>
         </div>
         <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100">${cargadasHoy}/${totalSeries} hoy</span>
       </div>
@@ -336,14 +336,14 @@ function renderEjercicioActual() {
 
       <div class="grid grid-cols-1 gap-2">
         <button onclick="verVideoDetalle('${ej.detalle_id}')" class="w-full py-3 rounded-xl border font-semibold text-left px-4 hover:bg-slate-50">1. Video y detalle del ejercicio</button>
-        <button onclick="verHistorico('${ej.ejercicio_id}','${ej.nombre_ejercicio}')" class="w-full py-3 rounded-xl border font-semibold text-left px-4 hover:bg-slate-50">2. ⁄ltimos pesos, reps y tiempo</button>
+        <button onclick="verHistorico('${ej.ejercicio_id}','${ej.nombre_ejercicio}')" class="w-full py-3 rounded-xl border font-semibold text-left px-4 hover:bg-slate-50">2. √öltimos pesos, reps y tiempo</button>
         <button onclick="abrirCargaProgreso('${ej.detalle_id}')" class="w-full py-3 rounded-xl bg-brand font-semibold text-left px-4 shadow">3. Cargar nuevos pesos / reps</button>
         ${ej.nota_ejercicio ? `
         <button onclick="verNotaEjercicio('${ej.detalle_id}')" class="w-full py-3 rounded-xl border font-semibold text-left px-4 flex justify-between items-center hover:bg-slate-50">
           <span>4. Ver notas del profesor</span>
           ${tieneNotaSinLeer ? '<span class="bg-red-600 text-white text-xs px-2 py-0.5 rounded-full">1</span>' : ''}
         </button>` : ''}
-        <button onclick="abrirCronoDescanso(${Number(ej.descanso_series_seg)||90})" class="w-full py-3 rounded-xl border font-semibold text-left px-4 hover:bg-slate-50">5. CronÛmetro de descanso (${ej.descanso_series_seg||90}s)</button>
+        <button onclick="abrirCronoDescanso(${Number(ej.descanso_series_seg)||90})" class="w-full py-3 rounded-xl border font-semibold text-left px-4 hover:bg-slate-50">5. Cron√≥metro de descanso (${ej.descanso_series_seg||90}s)</button>
       </div>
 
       <div class="flex justify-between pt-2">
@@ -357,17 +357,17 @@ function renderEjercicioActual() {
 function verVideoDetalle(detId) {
   const ej = ALUMNO_DATA.ejercicios.find(e => e.detalle_id === detId);
   openModal(ej.nombre_ejercicio, `
-    <p class="text-slate-600">${ej.descripcion || 'Sin descripciÛn cargada.'}</p>
-    ${ej.video_url ? `<a href="${ej.video_url}" target="_blank" class="block text-center bg-brand py-3 rounded-xl font-semibold">Ver video de ejecuciÛn</a>` : '<p class="text-slate-400">Sin link de video.</p>'}
+    <p class="text-slate-600">${ej.descripcion || 'Sin descripci√≥n cargada.'}</p>
+    ${ej.video_url ? `<a href="${ej.video_url}" target="_blank" class="block text-center bg-brand py-3 rounded-xl font-semibold">Ver video de ejecuci√≥n</a>` : '<p class="text-slate-400">Sin link de video.</p>'}
   `);
 }
 
 function verHistorico(ejId, nombre) {
   const logs = ALUMNO_DATA.progreso.filter(p => p.ejercicio_id === ejId).reverse();
   const html = logs.length
-    ? logs.map(l => `<div class="flex justify-between border-b py-1.5"><span>${l.fecha} (S${l.serie_num})</span><strong>${l.peso_kg} kg ◊ ${l.reps_reales} ${l.tiempo_seg ? `(${l.tiempo_seg}s)` : ''}</strong></div>`).join('')
-    : '<p class="text-slate-500">TodavÌa no registraste marcas en este ejercicio.</p>';
-  openModal('HistÛrico: ' + nombre, html);
+    ? logs.map(l => `<div class="flex justify-between border-b py-1.5"><span>${l.fecha} (S${l.serie_num})</span><strong>${l.peso_kg} kg √ó ${l.reps_reales} ${l.tiempo_seg ? `(${l.tiempo_seg}s)` : ''}</strong></div>`).join('')
+    : '<p class="text-slate-500">Todav√≠a no registraste marcas en este ejercicio.</p>';
+  openModal('Hist√≥rico: ' + nombre, html);
 }
 
 function abrirCargaProgreso(detId) {
@@ -375,10 +375,10 @@ function abrirCargaProgreso(detId) {
   const s = Number(ej.series) || 1;
   let opts = '';
   for (let i = 1; i <= s; i++) opts += `<option value="${i}">Serie ${i}</option>`;
-  openModal('Cargar serie ó ' + ej.nombre_ejercicio, `
+  openModal('Cargar serie ¬ó ' + ej.nombre_ejercicio, `
     <select id="prog-serie" class="w-full border rounded-xl p-2">${opts}</select>
-    <input id="prog-peso" type="number" step="0.5" placeholder="Peso (kg) ó ponÈ 0 si omitiste" class="w-full border rounded-xl p-2" />
-    <input id="prog-reps" type="number" placeholder="Repeticiones ó ponÈ 0 si omitiste" class="w-full border rounded-xl p-2" />
+    <input id="prog-peso" type="number" step="0.5" placeholder="Peso (kg) ¬ó pon√© 0 si omitiste" class="w-full border rounded-xl p-2" />
+    <input id="prog-reps" type="number" placeholder="Repeticiones ¬ó pon√© 0 si omitiste" class="w-full border rounded-xl p-2" />
     <input id="prog-notas" type="text" placeholder="Notas opcionales" class="w-full border rounded-xl p-2" />
     <button onclick="guardarProgreso('${ej.detalle_id}','${ej.ejercicio_id}', false)" class="w-full bg-brand py-3 rounded-xl font-semibold">Guardar serie</button>
   `);
@@ -434,7 +434,7 @@ function abrirCronoDescanso(seg) {
       beepAlarm();
       const box = document.getElementById('rest-box');
       if (box) box.classList.add('alarm-active');
-      if (el) el.innerText = '°A ENTRENAR!';
+      if (el) el.innerText = '¬°A ENTRENAR!';
     }
   }, 1000);
 }
@@ -462,10 +462,10 @@ function intentarAvanzar(detId, totalSeries, totalEjs) {
   const hoy = new Date().toISOString().slice(0,10);
   const cargadas = ALUMNO_DATA.progreso.filter(p => p.detalle_id === detId && p.fecha === hoy).length;
   if (cargadas < totalSeries) {
-    return alert(`TodavÌa te faltan series por registrar (${cargadas}/${totalSeries}). Si omitiste una, carg· 0 kg / 0 reps.`);
+    return alert(`Todav√≠a te faltan series por registrar (${cargadas}/${totalSeries}). Si omitiste una, carg√° 0 kg / 0 reps.`);
   }
   if (EJ_INDEX + 1 < totalEjs) { EJ_INDEX++; renderEjercicioActual(); }
-  else alert('°Felicitaciones! Terminaste la rutina de hoy.');
+  else alert('¬°Felicitaciones! Terminaste la rutina de hoy.');
 }
 
 // -------- PANEL PROFESOR / ADMIN --------
@@ -487,22 +487,22 @@ function setProfTab(tab) {
       <div class="flex flex-wrap gap-2 justify-between items-center mb-4">
         <h3 class="font-bold text-lg">Mis Alumnos (${PROF_DATA.alumnos.length})</h3>
         <div class="flex gap-2">
-          <button onclick="navigator.clipboard.writeText('${inviteUrl}'); alert('Enlace copiado: ${inviteUrl}');" class="px-3 py-2 rounded-xl border text-sm font-semibold">?? Copiar enlace de invitaciÛn</button>
+          <button onclick="navigator.clipboard.writeText('${inviteUrl}'); alert('Enlace copiado: ${inviteUrl}');" class="px-3 py-2 rounded-xl border text-sm font-semibold">?? Copiar enlace de invitaci√≥n</button>
           <button onclick="modalNuevoAlumno()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Cargar alumno</button>
         </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead><tr class="border-b text-slate-500"><th class="py-2">Nombre</th><th>Usuario</th><th>DÌas entr.</th><th>⁄ltima conexiÛn</th><th>Rutina activa</th></tr></thead>
+          <thead><tr class="border-b text-slate-500"><th class="py-2">Nombre</th><th>Usuario</th><th>D√≠as entr.</th><th>√öltima conexi√≥n</th><th>Rutina activa</th></tr></thead>
           <tbody>
-            ${PROF_DATA.alumnos.map(a => `<tr class="border-b"><td class="py-2 font-semibold">${a.nombre}</td><td>${a.usuario}</td><td>${a.dias_entrenados}</td><td>${a.ultima_conexion}</td><td>${a.rutina_activa}</td></tr>`).join('') || '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sin alumnos a˙n.</td></tr>'}
+            ${PROF_DATA.alumnos.map(a => `<tr class="border-b"><td class="py-2 font-semibold">${a.nombre}</td><td>${a.usuario}</td><td>${a.dias_entrenados}</td><td>${a.ultima_conexion}</td><td>${a.rutina_activa}</td></tr>`).join('') || '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sin alumnos a√∫n.</td></tr>'}
           </tbody>
         </table>
       </div>`;
   } else if (tab === 'ejercicios') {
     cont.innerHTML = `
       <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-lg">Cat·logo de Ejercicios</h3>
+        <h3 class="font-bold text-lg">Cat√°logo de Ejercicios</h3>
         <button onclick="modalNuevoEjercicio()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Nuevo ejercicio</button>
       </div>
       <div class="overflow-x-auto">
@@ -524,8 +524,8 @@ function modalNuevoAlumno() {
   openModal('Cargar Alumno Manual', `
     <input id="na-nombre" placeholder="Nombre completo" class="w-full border rounded-xl p-2" />
     <input id="na-user" placeholder="Usuario" class="w-full border rounded-xl p-2" />
-    <input id="na-pass" type="password" placeholder="ContraseÒa" class="w-full border rounded-xl p-2" />
-    <input id="na-tel" placeholder="TelÈfono" class="w-full border rounded-xl p-2" />
+    <input id="na-pass" type="password" placeholder="Contrase√±a" class="w-full border rounded-xl p-2" />
+    <input id="na-tel" placeholder="Tel√©fono" class="w-full border rounded-xl p-2" />
     <button onclick="guardarNuevoAlumno()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar alumno</button>
   `);
 }
@@ -548,8 +548,8 @@ function modalNuevoEjercicio() {
     <input id="ne-grupo" placeholder="Grupo muscular (ej: PECHO)" class="w-full border rounded-xl p-2" />
     <input id="ne-material" placeholder="Material (ej: BARRA)" class="w-full border rounded-xl p-2" />
     <input id="ne-tipo" placeholder="Tipo (HIPERTROFIA / POTENCIA / AEROBICO)" class="w-full border rounded-xl p-2" />
-    <textarea id="ne-desc" placeholder="DescripciÛn / tÈcnica" class="w-full border rounded-xl p-2"></textarea>
-    <button onclick="guardarNuevoEjercicio()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar (ID autom·tico)</button>
+    <textarea id="ne-desc" placeholder="Descripci√≥n / t√©cnica" class="w-full border rounded-xl p-2"></textarea>
+    <button onclick="guardarNuevoEjercicio()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar (ID autom√°tico)</button>
   `);
 }
 function sugerirNombreDesdeUrl(url) {
@@ -582,11 +582,11 @@ function renderConstructorRutinas(cont) {
       <input id="r-obj" placeholder="Objetivo (ej: Ganar masa)" class="border rounded-xl p-2" />
       <input id="r-peso" type="number" placeholder="Peso actual (kg)" class="border rounded-xl p-2" />
       <input id="r-est" type="number" placeholder="Estatura (cm)" class="border rounded-xl p-2" />
-      <input id="r-dias" type="number" placeholder="DÌas objetivo" class="border rounded-xl p-2" />
+      <input id="r-dias" type="number" placeholder="D√≠as objetivo" class="border rounded-xl p-2" />
     </div>
     <div class="bg-slate-50 p-3 rounded-xl space-y-2 mb-4">
       <div class="grid md:grid-cols-4 gap-2">
-        <input id="d-dia" value="Lunes - Empuje" placeholder="DÌa" class="border rounded-xl p-2" />
+        <input id="d-dia" value="Lunes - Empuje" placeholder="D√≠a" class="border rounded-xl p-2" />
         <select id="d-ej" class="border rounded-xl p-2">${ejOpts}</select>
         <input id="d-series" type="number" value="4" placeholder="Series" class="border rounded-xl p-2" />
         <input id="d-reps" value="10-12" placeholder="Reps o tiempo" class="border rounded-xl p-2" />
@@ -597,7 +597,7 @@ function renderConstructorRutinas(cont) {
       <button onclick="agregarEjercicioDraft()" class="px-4 py-2 rounded-xl bg-brand text-sm font-semibold">+ Agregar a la rutina</button>
     </div>
     <div id="r-draft-list" class="space-y-1 mb-4"></div>
-    <textarea id="r-nota-dia" placeholder="Nota general del dÌa (opcional)" class="w-full border rounded-xl p-2 mb-3"></textarea>
+    <textarea id="r-nota-dia" placeholder="Nota general del d√≠a (opcional)" class="w-full border rounded-xl p-2 mb-3"></textarea>
     <button onclick="publicarRutina()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold">Publicar Rutina y Notificar Alumno</button>
   `;
   renderDraftList();
@@ -621,11 +621,11 @@ function agregarEjercicioDraft() {
   RUTINA_DRAFT.push(item);
   renderDraftList();
 
-  // RecomendaciÛn de superserie (3 mismo grupo + 3 antagonista)
+  // Recomendaci√≥n de superserie (3 mismo grupo + 3 antagonista)
   const mismo = PROF_DATA.ejercicios.filter(e => e['GRUPO MUSCULAR'] === ej['GRUPO MUSCULAR'] && e.ejercicio_id !== ejId).slice(0,3);
   const antGrupo = ANTAGONISTAS[ej['GRUPO MUSCULAR']] || '';
   const antag = PROF_DATA.ejercicios.filter(e => e['GRUPO MUSCULAR'] === antGrupo).slice(0,3);
-  openModal('øDese·s hacerlo superserie con otro ejercicio?', `
+  openModal('¬øDese√°s hacerlo superserie con otro ejercicio?', `
     <p class="font-semibold text-xs text-slate-500">Mismo grupo (${ej['GRUPO MUSCULAR']}):</p>
     ${mismo.map(x => `<button onclick="marcarSuperserie('${x.ejercicio_id}')" class="block w-full text-left border rounded-lg p-2 hover:bg-slate-50">${x.EJERCICIO}</button>`).join('') || '<p class="text-xs text-slate-400">Sin sugerencias</p>'}
     <p class="font-semibold text-xs text-slate-500 mt-2">Antagonista (${antGrupo}):</p>
@@ -653,13 +653,13 @@ function renderDraftList() {
   if (!el) return;
   el.innerHTML = RUTINA_DRAFT.map((x, i) => `
     <div class="flex justify-between items-center bg-slate-100 px-3 py-2 rounded-lg text-sm">
-      <span><strong>${x.dia}</strong>: ${x.nombre} (${x.series}◊${x.reps_o_tiempo_obj}) ${x.superserie_grupo ? '['+x.superserie_grupo+']' : ''}</span>
+      <span><strong>${x.dia}</strong>: ${x.nombre} (${x.series}√ó${x.reps_o_tiempo_obj}) ${x.superserie_grupo ? '['+x.superserie_grupo+']' : ''}</span>
       <button onclick="RUTINA_DRAFT.splice(${i},1); renderDraftList();" class="text-red-600 font-bold">&times;</button>
     </div>`).join('');
 }
 
 async function publicarRutina() {
-  if (!RUTINA_DRAFT.length) return alert('Agreg· al menos un ejercicio');
+  if (!RUTINA_DRAFT.length) return alert('Agreg√° al menos un ejercicio');
   const res = await apiPost({
     action: 'saveRutinaCompleta',
     profesor_id: CURRENT_USER.user_id,
@@ -673,7 +673,7 @@ async function publicarRutina() {
     notasDia: [{ dia: document.getElementById('d-dia').value, nota_general: document.getElementById('r-nota-dia').value }]
   });
   if (res.ok) {
-    alert('°Rutina publicada y notificaciÛn enviada!');
+    alert('¬°Rutina publicada y notificaci√≥n enviada!');
     RUTINA_DRAFT = [];
     loadProfesor();
   } else alert(res.error);
@@ -682,10 +682,10 @@ async function publicarRutina() {
 async function cargarSuperAdmin(cont) {
   const d = await apiPost({ action: 'getAllData' });
   cont.innerHTML = `
-    <h3 class="font-bold text-lg mb-3">Superpanel Admin ó Usuarios</h3>
+    <h3 class="font-bold text-lg mb-3">Superpanel Admin ¬ó Usuarios</h3>
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
-        <thead><tr class="border-b"><th class="py-2">ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>AcciÛn</th></tr></thead>
+        <thead><tr class="border-b"><th class="py-2">ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acci√≥n</th></tr></thead>
         <tbody>
           ${d.usuarios.map(u => `
             <tr class="border-b">
