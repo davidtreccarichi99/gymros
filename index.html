@@ -92,7 +92,7 @@ const ICONS = {
 
 <!-- PANTALLA 1: LOGIN / REGISTRO -->
 <div id="view-login" class="min-h-screen flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-6 space-y-5">
+  <div class="card-ui w-full max-w-md rounded-2xl p-6 space-y-5 animate-in">
     <div class="text-center">
       <div id="login-badge" class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand mb-3 shadow"></div>
       <h1 class="text-2xl font-bold">GymRos</h1>
@@ -121,7 +121,7 @@ const ICONS = {
 
 <!-- APP PRINCIPAL -->
 <div id="view-app" class="hidden min-h-screen flex flex-col">
-  <header class="bg-brand shadow px-4 py-3 flex items-center justify-between">
+  <header class="bg-brand shadow-lg px-4 py-3.5 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div id="header-icon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"></div>
       <div>
@@ -144,7 +144,7 @@ const ICONS = {
 
   <!-- PANEL PROFESOR / ADMIN -->
   <main id="panel-profesor" class="hidden flex-1 max-w-6xl w-full mx-auto p-4 space-y-4">
-    <div class="flex flex-wrap gap-2 items-center justify-between bg-white p-3 rounded-2xl shadow-sm">
+    <div class="flex flex-wrap gap-2 items-center justify-between card-ui p-3 rounded-2xl">
       <div class="flex flex-wrap gap-2">
         <button id="tab-alumnos" onclick="setProfTab('alumnos')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand">Alumnos</button>
         <button id="tab-rutinas-creadas" onclick="setProfTab('rutinas-creadas')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Rutinas Creadas</button>
@@ -158,8 +158,16 @@ const ICONS = {
       </div>
     </div>
 
-    <div id="prof-content" class="bg-white rounded-2xl shadow-sm p-4"></div>
+    <div id="prof-content" class="card-ui rounded-2xl p-5"></div>
   </main>
+</div>
+
+<!-- OVERLAY DE CARGA (SPINNER) -->
+<div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center z-[60]">
+  <div class="bg-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3">
+    <div class="w-6 h-6 rounded-full border-3 border-slate-200 border-t-[var(--primary)] animate-spin" style="border-width: 3px;"></div>
+    <span id="loading-text" class="text-sm font-semibold text-slate-700">Cargando...</span>
+  </div>
 </div>
 
 <!-- MODAL GENÉRICO -->
@@ -208,9 +216,32 @@ let DRAG_INDEX = null;
 const DIAS_SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
 // -------- HELPERS --------
-async function apiPost(payload) {
-  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-  return res.json();
+let ACTIVE_REQUESTS = 0;
+
+function showLoading(msg = 'Cargando...') {
+  ACTIVE_REQUESTS++;
+  const el = document.getElementById('loading-overlay');
+  const txt = document.getElementById('loading-text');
+  if (txt) txt.innerText = msg;
+  if (el) el.classList.remove('hidden');
+}
+
+function hideLoading() {
+  ACTIVE_REQUESTS = Math.max(0, ACTIVE_REQUESTS - 1);
+  if (ACTIVE_REQUESTS === 0) {
+    const el = document.getElementById('loading-overlay');
+    if (el) el.classList.add('hidden');
+  }
+}
+
+async function apiPost(payload, opts = {}) {
+  if (!opts.silent) showLoading(opts.msg || 'Sincronizando...');
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+    return await res.json();
+  } finally {
+    if (!opts.silent) hideLoading();
+  }
 }
 
 function getContrastText(hex) {
@@ -556,17 +587,21 @@ async function cambiarColorProf(hex) {
 }
 
 function highlightTab(activeId) {
-  ['tab-alumnos','tab-rutinas-creadas','tab-constructor','tab-ejercicios'].forEach(id => {
+  ['tab-alumnos','tab-rutinas-creadas','tab-constructor','tab-ejercicios','btn-tab-admin'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.className = id === activeId
-      ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-brand'
-      : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200';
+    const isHidden = el.classList.contains('hidden');
+    el.className = (id === activeId
+      ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-brand shadow-md -translate-y-0.5'
+      : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200') + (isHidden ? ' hidden' : '');
   });
 }
 
 function setProfTab(tab) {
   const cont = document.getElementById('prof-content');
+  cont.classList.remove('animate-in');
+  void cont.offsetWidth; // Reinicia la animación CSS
+  cont.classList.add('animate-in');
   if (tab === 'alumnos') {
     highlightTab('tab-alumnos');
     const inviteUrl = `${window.location.origin}${window.location.pathname}?ref=${CURRENT_USER.user_id}`;
@@ -620,6 +655,7 @@ function setProfTab(tab) {
         </table>
       </div>`;
   } else if (tab === 'admin') {
+    highlightTab('btn-tab-admin');
     cargarSuperAdmin(cont);
   }
 }
