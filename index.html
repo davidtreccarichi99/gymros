@@ -22,7 +22,6 @@
     .text-brand { color: var(--primary); }
     .border-brand { border-color: var(--primary); }
 
-    /* Tarjetas con profundidad real */
     .card-ui {
       background: #ffffff;
       border: 1px solid rgba(15, 23, 42, 0.06);
@@ -33,7 +32,6 @@
       box-shadow: 0 14px 30px -5px rgba(15, 23, 42, 0.1), 0 6px 12px -6px rgba(15, 23, 42, 0.06);
     }
 
-    /* Micro-animación para botones */
     button {
       transition: transform 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
     }
@@ -41,7 +39,6 @@
       transform: scale(0.96);
     }
 
-    /* Animación suave al cambiar de vista o abrir modal */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -90,7 +87,9 @@ const ICONS = {
   clapper: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4Z"/><path d="m4 11 16-4-1.2-3.8a1 1 0 0 0-1.2-.7L3.4 6.2a1 1 0 0 0-.7 1.2L4 11Z"/><path d="m8 5.1 2.2 4.1"/><path d="m13 3.9 2.2 4.1"/></svg>`,
   clock: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`,
   book: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
-  dumbbell: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9v6"/><path d="M21 9v6"/><path d="M6.5 12h11"/></svg>`
+  dumbbell: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9v6"/><path d="M21 9v6"/><path d="M6.5 12h11"/></svg>`,
+  user: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  archive: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`
 };
 </script>
 
@@ -107,6 +106,7 @@ const ICONS = {
       <input id="login-user" type="text" placeholder="Usuario" class="w-full border rounded-xl px-4 py-3 outline-none focus:ring-2" />
       <input id="login-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl px-4 py-3 outline-none focus:ring-2" />
       <button onclick="doLogin()" class="w-full bg-brand font-semibold py-3 rounded-xl shadow hover:opacity-90 transition">Ingresar</button>
+      <button onclick="modalOlvidePass()" class="w-full text-xs text-slate-500 hover:underline pt-1">¿Ha olvidado su contraseña?</button>
     </div>
 
     <div id="form-register" class="hidden space-y-3">
@@ -116,7 +116,11 @@ const ICONS = {
       <input id="reg-nombre" type="text" placeholder="Tu nombre completo" class="w-full border rounded-xl px-4 py-3" />
       <input id="reg-user" type="text" placeholder="Elegí un nombre de usuario" class="w-full border rounded-xl px-4 py-3" />
       <input id="reg-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl px-4 py-3" />
-      <input id="reg-tel" type="tel" placeholder="Teléfono (ej: 549341...)" class="w-full border rounded-xl px-4 py-3" />
+      <input id="reg-email" type="email" placeholder="Tu correo electrónico (para recuperar contraseña)" class="w-full border rounded-xl px-4 py-3" />
+      <div class="flex items-center border rounded-xl overflow-hidden bg-white">
+        <span class="bg-slate-100 text-slate-600 font-semibold text-sm px-3 py-3 border-r select-none">+54 9</span>
+        <input id="reg-tel" type="tel" placeholder="341 5551234 (sin 0 ni 15)" class="flex-1 px-3 py-3 outline-none text-sm" />
+      </div>
       <button onclick="doRegisterRef()" class="w-full bg-brand font-semibold py-3 rounded-xl shadow">Crear mi cuenta</button>
     </div>
     <p id="login-error" class="text-sm text-red-600 text-center hidden"></p>
@@ -125,16 +129,17 @@ const ICONS = {
 
 <!-- APP PRINCIPAL -->
 <div id="view-app" class="hidden min-h-screen flex flex-col">
-  <header class="bg-brand shadow-lg px-4 py-3.5 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div id="header-icon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"></div>
-      <div>
-        <h2 id="header-saludo" class="font-bold text-lg leading-tight">¡Hola!</h2>
+  <header class="bg-brand shadow-lg px-4 py-3.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 min-w-0">
+      <div id="header-icon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"></div>
+      <div class="min-w-0">
+        <h2 id="header-saludo" class="font-bold text-lg leading-tight truncate">¡Hola!</h2>
         <p id="header-rol" class="text-xs opacity-85"></p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 shrink-0">
       <button id="btn-notif" onclick="activarNotificaciones()" class="inline-flex items-center gap-1.5 text-xs bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30"></button>
+      <button id="btn-perfil" onclick="abrirMiPerfil()" class="inline-flex items-center gap-1.5 text-xs bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30"></button>
       <button onclick="logout()" class="text-xs bg-black/20 px-3 py-1.5 rounded-lg hover:bg-black/30">Salir</button>
     </div>
   </header>
@@ -153,6 +158,7 @@ const ICONS = {
         <button id="tab-alumnos" onclick="setProfTab('alumnos')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand">Alumnos</button>
         <button id="tab-rutinas-creadas" onclick="setProfTab('rutinas-creadas')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Rutinas Creadas</button>
         <button id="tab-constructor" onclick="abrirConstructorNuevo()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Armar Rutina</button>
+        <button id="tab-calendario" onclick="setProfTab('calendario')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Calendario</button>
         <button id="tab-ejercicios" onclick="setProfTab('ejercicios')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Ejercicios</button>
         <button id="btn-tab-admin" onclick="setProfTab('admin')" class="hidden px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200">Superpanel Admin</button>
       </div>
@@ -189,7 +195,8 @@ const ICONS = {
 // Inyectar íconos SVG iniciales
 document.getElementById('login-badge').innerHTML = ICONS.muscle;
 document.getElementById('header-icon').innerHTML = ICONS.muscle;
-document.getElementById('btn-notif').innerHTML = `${ICONS.bell} <span>¿Recibir notificaciones?</span>`;
+document.getElementById('btn-notif').innerHTML = `${ICONS.bell} <span class="hidden sm:inline">Notificaciones</span>`;
+document.getElementById('btn-perfil').innerHTML = `${ICONS.user} <span class="hidden sm:inline">Mi perfil</span>`;
 
 let CURRENT_USER = null;
 let ALUMNO_DATA = null;
@@ -200,12 +207,20 @@ let REST_TIMER = null;
 let EX_TIMER = null;
 let EX_SECONDS = 0;
 let PROGRESS_CHART = null;
+let RUTINAS_FILTRO = 'activas'; // 'activas' | 'archivadas'
+
+// Estado del Calendario General
+let CAL_YEAR = new Date().getFullYear();
+let CAL_MONTH = new Date().getMonth(); // 0-11
+let CAL_EVENTOS = [];
+const CAL_PALETTE = ['#2563EB', '#16A34A', '#EA580C', '#9333EA', '#0891B2', '#DC2626', '#CA8A04', '#DB2777'];
+const MESES_NOMBRE = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
 // Alarma tipo reloj antiguo en bucle
 let ALARM_LOOP = null;
 let ALARM_CTX = null;
 
-// Estado del Constructor de Rutinas (multi-día + drag&drop)
+// Estado del Constructor de Rutinas
 const DIAS_FIJOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 let CONSTRUCTOR = {
@@ -251,6 +266,32 @@ async function apiPost(payload, opts = {}) {
   } finally {
     if (!opts.silent) hideLoading();
   }
+}
+
+// Normalizar y formatear WhatsApp Argentina (+54 9 + 10 dígitos = 13 dígitos)
+function normalizePhoneArg(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('549') && d.length === 13) return d;
+  if (d.startsWith('54') && d.length === 12) return '549' + d.slice(2);
+  if (d.startsWith('0')) d = d.slice(1);
+  if (d.startsWith('15') && d.length > 10) d = d.slice(2);
+  if (d.length === 10) return '549' + d;
+  return d;
+}
+
+function stripPrefix549(raw) {
+  const n = normalizePhoneArg(raw);
+  return n.startsWith('549') ? n.slice(3) : n;
+}
+
+function formatPhonePretty(raw) {
+  const n = normalizePhoneArg(raw);
+  if (!n) return '-';
+  if (n.startsWith('549') && n.length === 13) {
+    return `+54 9 ${n.slice(3, 6)} ${n.slice(6)}`;
+  }
+  return '+' + n;
 }
 
 function formatMMSS(sec) {
@@ -311,6 +352,78 @@ function stopAlarmRing() {
   if (ALARM_CTX) { try { ALARM_CTX.close(); } catch(e){} ALARM_CTX = null; }
 }
 
+// -------- MI PERFIL Y RECUPERAR CONTRASEÑA --------
+function abrirMiPerfil() {
+  const telSinPref = stripPrefix549(CURRENT_USER.telefono || '');
+  openModal('Mi perfil', `
+    <label class="text-xs font-semibold text-slate-600 block">Usuario
+      <input id="pf-user" value="${CURRENT_USER.usuario || ''}" class="w-full border rounded-xl p-2 mt-1 font-normal" />
+    </label>
+    <label class="text-xs font-semibold text-slate-600 block">Nueva contraseña (dejar vacío para no cambiar)
+      <input id="pf-pass" type="password" placeholder="••••••••" class="w-full border rounded-xl p-2 mt-1 font-normal" />
+    </label>
+    <label class="text-xs font-semibold text-slate-600 block">Correo electrónico
+      <input id="pf-email" type="email" value="${CURRENT_USER.email || ''}" placeholder="ejemplo@mail.com" class="w-full border rounded-xl p-2 mt-1 font-normal" />
+    </label>
+    <label class="text-xs font-semibold text-slate-600 block">WhatsApp
+      <div class="flex items-center border rounded-xl overflow-hidden bg-white mt-1">
+        <span class="bg-slate-100 text-slate-600 font-semibold text-xs px-3 py-2.5 border-r select-none">+54 9</span>
+        <input id="pf-tel" type="tel" value="${telSinPref}" placeholder="341 5551234" class="flex-1 px-3 py-2 outline-none text-sm font-normal" />
+      </div>
+    </label>
+    <button onclick="guardarMiPerfil()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar cambios</button>
+  `);
+}
+
+async function guardarMiPerfil() {
+  const usuario = document.getElementById('pf-user').value.trim();
+  const password = document.getElementById('pf-pass').value;
+  const email = document.getElementById('pf-email').value.trim();
+  const telNorm = normalizePhoneArg(document.getElementById('pf-tel').value);
+
+  const res = await apiPost({
+    action: 'updateProfile',
+    user_id: CURRENT_USER.user_id,
+    usuario,
+    password,
+    email,
+    telefono: telNorm
+  });
+  if (!res.ok) return alert(res.error);
+
+  CURRENT_USER.usuario = res.usuario;
+  CURRENT_USER.email = res.email;
+  CURRENT_USER.telefono = res.telefono;
+  localStorage.setItem('gymros_user', JSON.stringify(CURRENT_USER));
+  alert('¡Perfil actualizado!');
+  closeModal();
+}
+
+function modalOlvidePass() {
+  openModal('Recuperar contraseña', `
+    <p class="text-xs text-slate-600">Ingresá tu número de WhatsApp y el correo electrónico asociado a tu cuenta. Si coinciden, te enviaremos una nueva contraseña temporal por email.</p>
+    <label class="text-xs font-semibold text-slate-600 block">WhatsApp
+      <div class="flex items-center border rounded-xl overflow-hidden bg-white mt-1">
+        <span class="bg-slate-100 text-slate-600 font-semibold text-xs px-3 py-2.5 border-r select-none">+54 9</span>
+        <input id="rec-tel" type="tel" placeholder="341 5551234" class="flex-1 px-3 py-2 outline-none text-sm font-normal" />
+      </div>
+    </label>
+    <label class="text-xs font-semibold text-slate-600 block">Correo electrónico
+      <input id="rec-email" type="email" placeholder="tu@correo.com" class="w-full border rounded-xl p-2 mt-1 font-normal" />
+    </label>
+    <button onclick="enviarRecuperoPass()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Enviar nueva contraseña</button>
+  `);
+}
+
+async function enviarRecuperoPass() {
+  const telefono = normalizePhoneArg(document.getElementById('rec-tel').value);
+  const email = document.getElementById('rec-email').value.trim();
+  const res = await apiPost({ action: 'resetPasswordByEmail', telefono, email });
+  if (!res.ok) return alert(res.error);
+  alert(res.message || 'Te enviamos una nueva contraseña temporal a tu correo.');
+  closeModal();
+}
+
 // -------- ONESIGNAL --------
 async function activarNotificaciones() {
   try {
@@ -366,12 +479,14 @@ async function doLogin() {
 }
 
 async function doRegisterRef() {
+  const telNorm = normalizePhoneArg(document.getElementById('reg-tel').value);
   const res = await apiPost({
     action: 'registerUser',
     nombre: document.getElementById('reg-nombre').value.trim(),
     usuario: document.getElementById('reg-user').value.trim(),
     password: document.getElementById('reg-pass').value,
-    telefono: document.getElementById('reg-tel').value.trim(),
+    email: document.getElementById('reg-email').value.trim().toLowerCase(),
+    telefono: telNorm,
     rol: 'ALUMNO',
     profesor_id: REF_PROF_ID
   });
@@ -541,7 +656,6 @@ function verHistorico(ejId, nombre) {
   const logs = ALUMNO_DATA.progreso.filter(p => p.ejercicio_id === ejId);
   const logsRev = [...logs].reverse();
 
-  // Agrupar peso máximo por fecha para la curva de progreso
   const maxByDate = {};
   logs.forEach(l => {
     const kg = Number(l.peso_kg) || 0;
@@ -743,7 +857,7 @@ async function cambiarColorProf(hex) {
 }
 
 function highlightTab(activeId) {
-  ['tab-alumnos','tab-rutinas-creadas','tab-constructor','tab-ejercicios','btn-tab-admin'].forEach(id => {
+  ['tab-alumnos','tab-rutinas-creadas','tab-constructor','tab-calendario','tab-ejercicios','btn-tab-admin'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const isHidden = el.classList.contains('hidden');
@@ -772,12 +886,13 @@ function setProfTab(tab) {
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead><tr class="border-b text-slate-500"><th class="py-2">Nombre</th><th>Usuario</th><th>Días entr.</th><th>Última conexión</th><th>Rutina activa</th><th>Acción</th></tr></thead>
+          <thead><tr class="border-b text-slate-500"><th class="py-2">Nombre</th><th>Usuario</th><th>WhatsApp</th><th>Días entr.</th><th>Última conexión</th><th>Rutina activa</th><th>Acción</th></tr></thead>
           <tbody>
             ${PROF_DATA.alumnos.map(a => `
               <tr class="border-b">
                 <td class="py-2.5 font-semibold">${a.nombre}</td>
                 <td>${a.usuario}</td>
+                <td class="text-xs text-slate-600">${formatPhonePretty(a.telefono)}</td>
                 <td>${a.dias_entrenados}</td>
                 <td>${a.ultima_conexion}</td>
                 <td>${a.rutina_activa}</td>
@@ -786,7 +901,7 @@ function setProfTab(tab) {
                     ? `<button onclick="editarRutinaExistente('${a.rutina_activa_id}')" class="inline-flex items-center gap-1 text-xs text-brand font-semibold hover:underline">${ICONS.edit} Ver / Editar</button>`
                     : `<button onclick="abrirConstructorNuevo('${a.user_id}')" class="text-xs text-slate-500 hover:underline">Asignar</button>`}
                 </td>
-              </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">Sin alumnos aún.</td></tr>'}
+              </tr>`).join('') || '<tr><td colspan="7" class="py-4 text-center text-slate-400">Sin alumnos aún.</td></tr>'}
           </tbody>
         </table>
       </div>`;
@@ -796,6 +911,9 @@ function setProfTab(tab) {
   } else if (tab === 'constructor') {
     highlightTab('tab-constructor');
     renderConstructorRutinas(cont);
+  } else if (tab === 'calendario') {
+    highlightTab('tab-calendario');
+    cargarCalendarioEntrenos(cont);
   } else if (tab === 'ejercicios') {
     highlightTab('tab-ejercicios');
     cont.innerHTML = `
@@ -805,9 +923,9 @@ function setProfTab(tab) {
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead><tr class="border-b text-slate-500"><th class="py-2">ID</th><th>Ejercicio</th><th>Grupo</th><th>Material</th><th>Tipo</th></tr></thead>
+          <thead><tr class="border-b text-slate-500"><th class="py-2">Ejercicio</th><th>Grupo</th><th>Material</th><th>Tipo</th></tr></thead>
           <tbody>
-            ${PROF_DATA.ejercicios.map(e => `<tr class="border-b"><td class="py-2 font-mono text-xs">${e.ejercicio_id}</td><td class="font-semibold">${e.EJERCICIO}</td><td>${e['GRUPO MUSCULAR']}</td><td>${e.MATERIAL}</td><td>${e['TIPO DE RUTINA']}</td></tr>`).join('')}
+            ${PROF_DATA.ejercicios.map(e => `<tr class="border-b"><td class="py-2.5 font-semibold">${e.EJERCICIO}</td><td>${e['GRUPO MUSCULAR']}</td><td>${e.MATERIAL}</td><td>${e['TIPO DE RUTINA']}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>`;
@@ -817,31 +935,157 @@ function setProfTab(tab) {
   }
 }
 
+// -------- RUTINAS CREADAS (ACTIVAS / ARCHIVADAS) --------
 function renderPanelRutinasCreadas(cont) {
+  const activas = PROF_DATA.rutinas.filter(r => String(r.activa).toUpperCase() === 'TRUE');
+  const archivadas = PROF_DATA.rutinas.filter(r => String(r.activa).toUpperCase() !== 'TRUE');
+  const lista = RUTINAS_FILTRO === 'activas' ? activas : archivadas;
+
   cont.innerHTML = `
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="font-bold text-lg">Rutinas Creadas (${PROF_DATA.rutinas.length})</h3>
+    <div class="flex flex-wrap gap-2 justify-between items-center mb-4">
+      <div class="flex items-center gap-2">
+        <button onclick="RUTINAS_FILTRO='activas'; renderPanelRutinasCreadas(document.getElementById('prof-content'));"
+          class="px-3.5 py-1.5 rounded-xl text-sm font-semibold ${RUTINAS_FILTRO==='activas' ? 'bg-brand shadow' : 'bg-slate-100 text-slate-600'}">
+          Activas (${activas.length})
+        </button>
+        <button onclick="RUTINAS_FILTRO='archivadas'; renderPanelRutinasCreadas(document.getElementById('prof-content'));"
+          class="px-3.5 py-1.5 rounded-xl text-sm font-semibold ${RUTINAS_FILTRO==='archivadas' ? 'bg-brand shadow' : 'bg-slate-100 text-slate-600'}">
+          Archivadas (${archivadas.length})
+        </button>
+      </div>
       <button onclick="abrirConstructorNuevo()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Nueva Rutina</button>
     </div>
     <div class="grid md:grid-cols-2 gap-3">
-      ${PROF_DATA.rutinas.map(r => `
-        <div class="border rounded-2xl p-4 flex flex-col justify-between gap-3">
+      ${lista.map(r => {
+        const esActiva = String(r.activa).toUpperCase() === 'TRUE';
+        return `
+        <div class="border rounded-2xl p-4 flex flex-col justify-between gap-3 ${!esActiva ? 'bg-slate-50/70' : ''}">
           <div>
-            <div class="flex justify-between items-start">
+            <div class="flex justify-between items-start gap-2">
               <h4 class="font-bold text-base">${r.nombre_rutina}</h4>
-              <span class="text-xs px-2 py-0.5 rounded-full ${String(r.activa).toUpperCase()==='TRUE'?'bg-green-100 text-green-800':'bg-slate-100 text-slate-500'}">${String(r.activa).toUpperCase()==='TRUE'?'Activa':'Inactiva'}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full shrink-0 ${esActiva ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600'}">${esActiva ? 'Activa' : 'Archivada'}</span>
             </div>
             <p class="text-xs text-slate-500 mt-1">Alumno: <strong>${r.alumno_nombre}</strong> • ${r.cant_ejercicios} ejercicios • ${r.dias.length} día(s)</p>
             <p class="text-xs text-slate-400">Objetivo: ${r.objetivo || '-'}</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="editarRutinaExistente('${r.rutina_id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-slate-50">${ICONS.edit} Ver / Editar</button>
+            <button onclick="editarRutinaExistente('${r.rutina_id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-slate-50 bg-white">${ICONS.edit} Ver / Editar</button>
             <button onclick="modalReplicarRutina('${r.rutina_id}', '${r.nombre_rutina.replace(/'/g,"\\'")}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand text-xs font-semibold">${ICONS.copy} Asignar a varios</button>
             <button onclick="enviarWhatsAppRutina('${r.rutina_id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">${ICONS.whatsapp} WhatsApp</button>
+            <button onclick="toggleArchivarRutina('${r.rutina_id}', ${!esActiva})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold ${esActiva ? 'text-amber-700 border-amber-200 bg-amber-50 hover:bg-amber-100' : 'text-green-700 border-green-200 bg-green-50 hover:bg-green-100'}">${ICONS.archive} ${esActiva ? 'Archivar' : 'Reactivar'}</button>
           </div>
-        </div>`).join('') || '<p class="text-slate-400 text-sm">Todavía no creaste rutinas.</p>'}
+        </div>`;
+      }).join('') || `<p class="text-slate-400 text-sm col-span-2 text-center py-6">No hay rutinas ${RUTINAS_FILTRO}.</p>`}
     </div>
   `;
+}
+
+async function toggleArchivarRutina(rutId, activar) {
+  const res = await apiPost({ action: 'toggleRutinaActiva', rutina_id: rutId, activa: activar });
+  if (!res.ok) return alert(res.error);
+  const r = PROF_DATA.rutinas.find(x => x.rutina_id === rutId);
+  if (r) r.activa = activar ? 'TRUE' : 'FALSE';
+  renderPanelRutinasCreadas(document.getElementById('prof-content'));
+}
+
+// -------- CALENDARIO GENERAL TIPO GOOGLE CALENDAR --------
+async function cargarCalendarioEntrenos(cont) {
+  const res = await apiPost({ action: 'getCalendarioEntrenos', user_id: CURRENT_USER.user_id, rol: CURRENT_USER.rol });
+  CAL_EVENTOS = res.eventos || [];
+  renderCalendario(cont);
+}
+
+function getColorForAlumno(uid) {
+  let hash = 0;
+  const s = String(uid || '');
+  for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
+  return CAL_PALETTE[Math.abs(hash) % CAL_PALETTE.length];
+}
+
+function renderCalendario(cont) {
+  const firstDay = new Date(CAL_YEAR, CAL_MONTH, 1);
+  const lastDay = new Date(CAL_YEAR, CAL_MONTH + 1, 0);
+  const startDow = firstDay.getDay(); // 0=Dom
+  const totalDays = lastDay.getDate();
+  const hoyStr = new Date().toISOString().slice(0, 10);
+
+  // Agrupar eventos por fecha -> alumno
+  const byDate = {};
+  CAL_EVENTOS.forEach(ev => {
+    if (!byDate[ev.fecha]) byDate[ev.fecha] = {};
+    if (!byDate[ev.fecha][ev.user_id]) {
+      byDate[ev.fecha][ev.user_id] = { user_id: ev.user_id, nombre: ev.alumno_nombre, items: [] };
+    }
+    byDate[ev.fecha][ev.user_id].items.push(ev);
+  });
+
+  let cells = '';
+  for (let i = 0; i < startDow; i++) {
+    cells += `<div class="min-h-[92px] bg-slate-50/70 border-r border-b p-1"></div>`;
+  }
+  for (let d = 1; d <= totalDays; d++) {
+    const mm = String(CAL_MONTH + 1).padStart(2, '0');
+    const dd = String(d).padStart(2, '0');
+    const dateStr = `${CAL_YEAR}-${mm}-${dd}`;
+    const isToday = dateStr === hoyStr;
+    const alumnosDelDia = byDate[dateStr] ? Object.values(byDate[dateStr]) : [];
+
+    cells += `
+      <div class="min-h-[92px] bg-white border-r border-b p-1.5 flex flex-col gap-1">
+        <div class="text-xs font-semibold ${isToday ? 'w-6 h-6 rounded-full bg-brand flex items-center justify-center' : 'text-slate-500 pl-1'}">${d}</div>
+        <div class="flex flex-col gap-1 overflow-y-auto">
+          ${alumnosDelDia.map(al => `
+            <button onclick="verDetalleDiaAlumno('${dateStr}', '${al.user_id}')"
+              style="background-color: ${getColorForAlumno(al.user_id)}"
+              class="text-white text-[11px] font-semibold px-2 py-0.5 rounded truncate text-left hover:opacity-90 shadow-sm">
+              ${al.nombre}
+            </button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  cont.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2">
+        <button onclick="CAL_YEAR=new Date().getFullYear(); CAL_MONTH=new Date().getMonth(); renderCalendario(document.getElementById('prof-content'));" class="px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-slate-50">Hoy</button>
+        <button onclick="CAL_MONTH--; if(CAL_MONTH<0){CAL_MONTH=11; CAL_YEAR--;} renderCalendario(document.getElementById('prof-content'));" class="w-8 h-8 rounded-lg border font-bold hover:bg-slate-50">&lsaquo;</button>
+        <button onclick="CAL_MONTH++; if(CAL_MONTH>11){CAL_MONTH=0; CAL_YEAR++;} renderCalendario(document.getElementById('prof-content'));" class="w-8 h-8 rounded-lg border font-bold hover:bg-slate-50">&rsaquo;</button>
+        <h3 class="font-bold text-lg ml-1">${MESES_NOMBRE[CAL_MONTH]} de ${CAL_YEAR}</h3>
+      </div>
+      <span class="text-xs text-slate-500">Hacé clic en el nombre de un alumno para ver su entrenamiento (solo lectura)</span>
+    </div>
+    <div class="border-t border-l rounded-xl overflow-hidden">
+      <div class="grid grid-cols-7 bg-slate-100 text-xs font-bold text-slate-500 text-center border-b">
+        <div class="py-2 border-r">DOM</div><div class="py-2 border-r">LUN</div><div class="py-2 border-r">MAR</div><div class="py-2 border-r">MIÉ</div><div class="py-2 border-r">JUE</div><div class="py-2 border-r">VIE</div><div class="py-2 border-r">SÁB</div>
+      </div>
+      <div class="grid grid-cols-7">${cells}</div>
+    </div>
+  `;
+}
+
+function verDetalleDiaAlumno(dateStr, userId) {
+  const items = CAL_EVENTOS.filter(e => e.fecha === dateStr && String(e.user_id) === String(userId));
+  if (!items.length) return;
+  const nombre = items[0].alumno_nombre;
+
+  // Agrupar por ejercicio
+  const byEj = {};
+  items.forEach(it => {
+    if (!byEj[it.ejercicio_nombre]) byEj[it.ejercicio_nombre] = [];
+    byEj[it.ejercicio_nombre].push(it);
+  });
+
+  const html = Object.keys(byEj).map(ejNombre => `
+    <div class="border rounded-xl p-3 bg-slate-50/70 space-y-1">
+      <div class="font-bold text-sm">${ejNombre}</div>
+      ${byEj[ejNombre].map(s => `
+        <div class="flex justify-between items-start text-xs border-t pt-1">
+          <span>Serie ${s.serie_num}${s.notas ? ` • <em class="text-slate-500">${s.notas}</em>` : ''}</span>
+          <strong>${s.peso_kg} kg × ${s.reps_reales}${s.tiempo_seg ? ` (${s.tiempo_seg}s)` : ''}</strong>
+        </div>`).join('')}
+    </div>`).join('');
+
+  openModal(`${nombre} — ${dateStr}`, `<div class="space-y-2">${html}</div>`);
 }
 
 function modalReplicarRutina(rutId, nombre) {
@@ -872,7 +1116,7 @@ async function enviarWhatsAppRutina(rutId) {
   const d = await apiPost({ action: 'getRutinaDetalle', rutina_id: rutId });
   if (!d.ok) return alert(d.error);
   const al = PROF_DATA.alumnos.find(a => a.user_id === d.rutina.alumno_id);
-  const tel = al ? String(al.telefono || '').replace(/\D/g, '') : '';
+  const tel = al ? normalizePhoneArg(al.telefono || '') : '';
   const dias = [...new Set(d.ejercicios.map(e => e.dia))];
   let txt = `*${d.rutina.nombre_rutina}*\n`;
   if (d.rutina.objetivo) txt += `Objetivo: ${d.rutina.objetivo}\n`;
@@ -1139,17 +1383,22 @@ function modalNuevoAlumno() {
     <input id="na-nombre" placeholder="Nombre completo" class="w-full border rounded-xl p-2" />
     <input id="na-user" placeholder="Usuario" class="w-full border rounded-xl p-2" />
     <input id="na-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl p-2" />
-    <input id="na-tel" placeholder="Teléfono (ej: 549341...)" class="w-full border rounded-xl p-2" />
+    <input id="na-email" type="email" placeholder="Correo electrónico" class="w-full border rounded-xl p-2" />
+    <div class="flex items-center border rounded-xl overflow-hidden bg-white">
+      <span class="bg-slate-100 text-slate-600 font-semibold text-xs px-3 py-2.5 border-r select-none">+54 9</span>
+      <input id="na-tel" type="tel" placeholder="341 5551234" class="flex-1 px-3 py-2 outline-none text-sm" />
+    </div>
     <button onclick="guardarNuevoAlumno()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar alumno</button>
   `);
 }
 async function guardarNuevoAlumno() {
   const res = await apiPost({
     action: 'registerUser',
-    nombre: document.getElementById('na-nombre').value,
-    usuario: document.getElementById('na-user').value,
+    nombre: document.getElementById('na-nombre').value.trim(),
+    usuario: document.getElementById('na-user').value.trim(),
     password: document.getElementById('na-pass').value,
-    telefono: document.getElementById('na-tel').value,
+    email: document.getElementById('na-email').value.trim().toLowerCase(),
+    telefono: normalizePhoneArg(document.getElementById('na-tel').value),
     rol: 'ALUMNO', profesor_id: CURRENT_USER.user_id
   });
   if (res.ok) { closeModal(); loadProfesor(); } else alert(res.error);
@@ -1163,7 +1412,7 @@ function modalNuevoEjercicio() {
     <input id="ne-material" placeholder="Material (ej: BARRA)" class="w-full border rounded-xl p-2" />
     <input id="ne-tipo" placeholder="Tipo (HIPERTROFIA / POTENCIA / AEROBICO)" class="w-full border rounded-xl p-2" />
     <textarea id="ne-desc" placeholder="Descripción / técnica" class="w-full border rounded-xl p-2"></textarea>
-    <button onclick="guardarNuevoEjercicio()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar (ID automático)</button>
+    <button onclick="guardarNuevoEjercicio()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar</button>
   `);
 }
 function sugerirNombreDesdeUrl(url) {
@@ -1182,7 +1431,7 @@ async function guardarNuevoEjercicio() {
     descripcion: document.getElementById('ne-desc').value,
     video_url: document.getElementById('ne-video').value
   });
-  if (res.ok) { alert('Guardado con ID: ' + res.ejercicio_id); closeModal(); loadProfesor(); } else alert(res.error);
+  if (res.ok) { alert('Ejercicio guardado correctamente.'); closeModal(); loadProfesor(); } else alert(res.error);
 }
 
 async function cargarSuperAdmin(cont) {
@@ -1190,17 +1439,22 @@ async function cargarSuperAdmin(cont) {
   cont.innerHTML = `
     <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
       <h3 class="font-bold text-lg">Superpanel Admin — Usuarios</h3>
-      <button onclick="modalNuevoProfesor()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Cargar profesor</button>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="normalizarTodosWhatsapps()" class="px-3 py-2 rounded-xl border text-sm font-semibold hover:bg-slate-50">Normalizar WhatsApps (+54 9)</button>
+        <button onclick="modalNuevoProfesor()" class="px-3 py-2 rounded-xl bg-brand text-sm font-semibold">+ Cargar profesor</button>
+      </div>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
-        <thead><tr class="border-b"><th class="py-2">ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acción</th></tr></thead>
+        <thead><tr class="border-b"><th class="py-2">ID</th><th>Nombre</th><th>Usuario</th><th>WhatsApp</th><th>Email</th><th>Rol</th><th>Acción</th></tr></thead>
         <tbody>
           ${d.usuarios.map(u => `
             <tr class="border-b">
               <td class="py-2 font-mono text-xs">${u.user_id}</td>
               <td>${u.nombre || ''}</td>
               <td>${u.USUARIO}</td>
+              <td class="text-xs">${formatPhonePretty(u.TELEFONO || u.telefono)}</td>
+              <td class="text-xs text-slate-500">${u.email || '-'}</td>
               <td>
                 <select onchange="apiPost({action:'adminUpdateUser', user_id:'${u.user_id}', rol:this.value}, {silent:true})" class="border rounded px-2 py-1 text-xs">
                   <option ${u.ROL==='ALUMNO'?'selected':''}>ALUMNO</option>
@@ -1215,12 +1469,23 @@ async function cargarSuperAdmin(cont) {
     </div>`;
 }
 
+async function normalizarTodosWhatsapps() {
+  const res = await apiPost({ action: 'adminNormalizePhones' });
+  if (!res.ok) return alert(res.error);
+  alert(`¡Listo! Se normalizaron ${res.updated} número(s) de WhatsApp al formato 549XXXXXXXXXX.`);
+  cargarSuperAdmin(document.getElementById('prof-content'));
+}
+
 function modalNuevoProfesor() {
   openModal('Cargar Profesor', `
     <input id="np-nombre" placeholder="Nombre completo" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
     <input id="np-user" placeholder="Usuario" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
     <input id="np-pass" type="password" placeholder="Contraseña" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
-    <input id="np-tel" placeholder="Teléfono (ej: 549341...)" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
+    <input id="np-email" type="email" placeholder="Correo electrónico" class="w-full border rounded-xl p-2 placeholder:text-slate-400" />
+    <div class="flex items-center border rounded-xl overflow-hidden bg-white">
+      <span class="bg-slate-100 text-slate-600 font-semibold text-xs px-3 py-2.5 border-r select-none">+54 9</span>
+      <input id="np-tel" type="tel" placeholder="341 5551234" class="flex-1 px-3 py-2 outline-none text-sm" />
+    </div>
     <button onclick="guardarNuevoProfesor()" class="w-full bg-brand py-2.5 rounded-xl font-semibold">Guardar profesor</button>
   `);
 }
@@ -1231,7 +1496,8 @@ async function guardarNuevoProfesor() {
     nombre: document.getElementById('np-nombre').value.trim(),
     usuario: document.getElementById('np-user').value.trim(),
     password: document.getElementById('np-pass').value,
-    telefono: document.getElementById('np-tel').value.trim(),
+    email: document.getElementById('np-email').value.trim().toLowerCase(),
+    telefono: normalizePhoneArg(document.getElementById('np-tel').value),
     rol: 'PROFESOR',
     profesor_id: ''
   });
