@@ -250,6 +250,8 @@ async function doLogin() {
     return;
   }
   CURRENT_USER = res.user;
+  CURRENT_USER = res.user;
+  localStorage.setItem('gymros_user', JSON.stringify(CURRENT_USER));
   iniciarApp();
 }
 
@@ -268,7 +270,10 @@ async function doRegisterRef() {
   window.location.href = window.location.pathname;
 }
 
-function logout() { location.reload(); }
+function logout() {
+  localStorage.removeItem('gymros_user');
+  location.reload();
+}
 
 async function iniciarApp() {
   applyTheme(CURRENT_USER.color_hex);
@@ -1002,6 +1007,20 @@ async function guardarNuevoProfesor() {
     cargarSuperAdmin(document.getElementById('prof-content'));
   } else alert(res.error);
 }
+
+  // -------- AUTO-LOGIN AL RECARGAR --------
+(function autoLogin() {
+  if (REF_PROF_ID) return; // Si entra por link de invitación, mostrar registro
+  try {
+    const saved = localStorage.getItem('gymros_user');
+    if (saved) {
+      CURRENT_USER = JSON.parse(saved);
+      iniciarApp();
+    }
+  } catch (e) {
+    localStorage.removeItem('gymros_user');
+  }
+})();
   
 </script>
 </body>
